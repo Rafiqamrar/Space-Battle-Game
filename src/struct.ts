@@ -25,6 +25,13 @@ type actor = {
     update: (actor : actor) => actor;                            // Handles the actor list of messages
                                                          // and returns a new updated actor with an empty mailbox
 }
+export class World {
+    actors: actor[] = [];
+    
+    tick() {
+        console.log('World tick simulated.');
+    }
+}
 
 
 export {position , message , world , actor}
