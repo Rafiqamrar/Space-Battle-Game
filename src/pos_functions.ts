@@ -11,5 +11,4 @@ function position_add_y(a:position, dy:number):position{
 }
 
 console.log(position_add_x({1;1},2))
-export {position_add_x};
-export {position_add_y};
+export {position_add_x, position_add_y};
