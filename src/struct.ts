@@ -33,5 +33,22 @@ export class World {
     }
 }
 
+export class GameActor {
+    location: position;
+    actions: { [key: string]: (a: actor, ...rest: any) => actor; } = {};
+    
+    constructor(name: string) {
+        this.location = { x: 0, y: 0 }; 
+    }
+
+    send(message: message) {
+        console.log(`Message sent: ${message.key}`);
+    }
+
+    update(actor: actor): actor {
+        return actor; 
+    }
+}
+
 
 export {position , message , world , actor}

@@ -1,24 +1,7 @@
 
 
-import {actor, message, World, position} from "./struct"
+import {actor, message, World, position, GameActor} from "./struct.js"
 
-
-class GameActor implements actor {
-    location: position;
-    actions: { [key: string]: (a: actor, ...rest: any) => actor; } = {};
-    
-    constructor(name: string) {
-        this.location = { x: 0, y: 0 }; 
-    }
-
-    send(message: message) {
-        console.log(`Message sent: ${message.key}`);
-    }
-
-    update(actor: actor): actor {
-        return actor; 
-    }
-}
 
 function add_actor(actor: actor, world: World) {
     return world.actors.push(actor);
