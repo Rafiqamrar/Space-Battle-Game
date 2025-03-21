@@ -1,4 +1,4 @@
-import {actor, message} from "./struct.js"
+import {actor} from "./struct.js"
 
 const move = (act: actor, dx: number, dy: number): actor => ({
    ...act,
