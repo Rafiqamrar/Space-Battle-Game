@@ -7,10 +7,11 @@ function make_actor(p: position): actor
     let act: actor = {
         location: p,
         actions: {move},
-        send: (msg: message) => {
-            console.log(`Message received: ${msg}`);
-            // Add logic here if the actor should do something with the message
-          },
+        send: function (message: message) {
+            if (this.actions[message.key]) {
+               this.actions[message.key](this, ...message.params);
+            }
+        },
         update: (act: actor) => { return act}
     }
     //let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));

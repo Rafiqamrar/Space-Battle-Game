@@ -1,11 +1,4 @@
-import {actor} from "./struct.js"
-
-
-function send(message: Message) {
-   if (this.actions[message.key]) {
-      this.actions[message.key](this, ...message.params);
-   }
-},
+import {actor, message} from "./struct.js"
 
 const move = (act: actor, dx: number, dy: number): actor => ({
    ...act,
