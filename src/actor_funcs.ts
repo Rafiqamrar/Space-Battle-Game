@@ -5,12 +5,12 @@ import {position_add_x, position_add_y} from "./pos_functions"
 function make_actor(p: position): actor
 {
     let act: actor = {
-        location: position,
+        location: p,
         actions: {}
     }
-    let move = (a:actor, dx: position): actor => make_actor(position_add_x(a.position, dx));
+    let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));
       act.actions.move = move;
-    return actor;
+    return act;
 }
 
 function update_actor_position(a: actor, p: position): actor
