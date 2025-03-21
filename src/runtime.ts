@@ -1,13 +1,13 @@
 
 
-import {actor, message, World, position, GameActor} from "./struct.js"
+import {actor, message, World, position, GameActor, world} from "./struct.js"
 
 
-function add_actor(actor: actor, world: World) {
+function add_actor(actor: actor, world: world) {
     return world.actors.push(actor);
 }
 
-function simulateTick(world: World): void {
+function simulateTick(world: world): void {
     console.log('Simulating tick...');
     world.tick();
 }
