@@ -1,5 +1,7 @@
-const move = (actor: Actor, dx: number, dy: number): Actor => ({
-   ...actor,
-   location: { x: actor.location.x + dx, y: actor.location.y + dy }
-});
+import {actor} from "./struct"
 
+const move = (act: actor, dx: number, dy: number): actor => ({
+   ...act,
+   location: { x: act.location.x + dx, y: act.location.y + dy }
+});
+export {move}

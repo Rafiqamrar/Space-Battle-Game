@@ -1,16 +1,20 @@
 import {actor, position, message, world} from "./struct"
 import {position_add} from "./pos_functions"
-import {collide, } from "./moves"
+import {move} from "./moves"
 
 function make_actor(p: position): actor
 {
     let act: actor = {
         location: p,
-        actions: {
-        }
+        actions: {move},
+        send: (msg: message) => {
+            console.log(`Message received: ${msg}`);
+            // Add logic here if the actor should do something with the message
+          },
+        update: (act: actor) => { return act}
     }
-    let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));
-      act.actions.move = move;
+    //let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));
+     // act.actions.move = move;
     return act;
 }
 
