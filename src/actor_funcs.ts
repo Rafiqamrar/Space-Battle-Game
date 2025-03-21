@@ -7,17 +7,26 @@ function make_actor(p: position): actor
     let act: actor = {
         location: p,
         actions: {move},
-        send: function (message: message) {
-            if (this.actions[message.key]) {
-               this.actions[message.key](this, ...message.params);
+        send: function (msg: message) {
+            if (this.actions[msg.key]) {
+               this.actions[msg.key](this, ...msg.params);
             }
         },
-        update: (act: actor) => { return act}
+        mailbox: [],
+        health: 100,
+        update: function (act: actor) {
+            if (this.mailbox.length === 0)
+                return this;
+            this.mailbox.map(x => this.send(x));
+            this.mailbox = [];
+        }
     }
     //let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));
      // act.actions.move = move;
     return act;
 }
+
+function add_to_mailbox(a: actor, msg: message): actor;
 
 function update_actor_position(a: actor, p: position): actor
 {
