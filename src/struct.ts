@@ -22,6 +22,7 @@ type actor = {
     actions: {
       [key: string]: (a: actor, ...rest: any) => actor;  // The actions that the actor will respond to
     };
+    mailbox: message[];
     update: (actor : actor) => actor;                            // Handles the actor list of messages
                                                          // and returns a new updated actor with an empty mailbox
 }
