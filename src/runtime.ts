@@ -3,7 +3,7 @@
 import {actor, message, World, position, GameActor, world} from "./struct.js"
 
 
-function add_actor(actor: actor, world: world) {
+function add_actor(actor: GameActor, world: World) {
     return world.actors.push(actor);
 }
 

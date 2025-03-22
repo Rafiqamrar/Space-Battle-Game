@@ -13,7 +13,6 @@ type message = {
 type world ={
     actors : actor[] ; 
     tick : ()=>void ; 
-
 }
 
 type actor = {
@@ -28,7 +27,7 @@ type actor = {
                                                          // and returns a new updated actor with an empty mailbox
 }
 export class World {
-    actors: actor[] = [];
+    actors: GameActor[] = [];
     
     tick() {
         console.log('World tick simulated.');
