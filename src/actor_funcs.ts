@@ -18,7 +18,7 @@ function make_actor(p: position): actor
             if (this.mailbox.length === 0)
                 return this;
             this.mailbox.map(x => this.send(x));
-            this.mailbox=[];
+            this.mailbox = [];
         }
     }
     //let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));
