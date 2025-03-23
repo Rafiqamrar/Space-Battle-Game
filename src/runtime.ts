@@ -1,24 +1,78 @@
 
 
-import {actor, message, World, position, GameActor, world} from "./struct.js"
+import {World, GameActor, world} from "./struct.js";
+import {updateActor} from "./actor_funcs.js";
+import {position_add} from "./pos_functions.js";
 
 
-function add_actor(actor: GameActor, world: World) {
-    return world.actors.push(actor);
+
+//////// fonction qui traite les messages reçus par un acteur.
+function processMessages(actor: GameActor) {
+    while (actor.mailbox.length > 0) {
+        const message = actor.mailbox.shift(); 
+        if (!message) {
+            console.error(`Error: Received an undefined message for ${actor.name}.`);
+            continue;
+        }
+        console.log(`Processing message for ${actor.name}: ${message.key}`);
+
+        switch (message.key) {
+            case "move":
+                const [dx, dy] = message.params;
+                actor.location = position_add(actor.location, dx, dy);
+                console.log(`${actor.name} moved to (${actor.location.x}, ${actor.location.y})`);
+                break;
+
+            case "collide":
+                actor.health -= 10; 
+                console.log(`${actor.name} collided and now has ${actor.health} health.`);
+                break;
+
+            case "tick":
+                console.log(`${actor.name} processing tick operations.`);
+                // Ici, ba9i khasna nchofo les opérations automatiques à la fin d'un intervalle de temps lli ghadi ydir chaque acteur
+                if (actor.health <= 0) {
+                    console.log(`${actor.name} has died.`);
+                }
+                break;
+
+            default:
+                console.log(`Unknown message type: ${message.key}`);
+                break;
+        }
+    }
 }
 
-function simulateTick(world: world): void {
-    console.log('Simulating tick...');
-    world.tick();
+//// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
+function simulateTick(world: World) {
+    world.tick(); 
+    world.actors.forEach(actor => {
+        processMessages(actor); 
+        updateActor(actor); 
+    });
 }
 
-function runtime(): void {
-    let world1 = new World();
-    let actor1 = new GameActor('Actor1');
-    let actor2 = new GameActor('Actor 2');
-    add_actor(actor1, world1);
-    add_actor(actor2, world1);
-    setTimeout(simulateTick, 1000, world1); 
+//////// fonction qui gère l'exécution du jeu sur un nombre donné de ticks.
+function runtime(world: World, ticks: number) {
+    for (let i = 0; i < ticks; i++) {
+        console.log(`Tick ${i + 1}:`);
+        simulateTick(world);
+    }
 }
 
-runtime();
+const world = new World();
+const actor1 = new GameActor("Actor 1", 1, 2, 100);
+const actor2 = new GameActor("Actor 2", 3, 4, 80);
+
+world.addActor(actor1);
+world.addActor(actor2);
+actor1.send(actor2, { key: "move", params: [2, 3] }); 
+actor2.send(actor1, { key: "collide", params: [] }); 
+/*actor1.send(actor2, { key: "tick", params: [] });    
+actor2.send(actor1, { key: "unknown", params: [] });*/
+
+runtime(world, 2);
+
+
+export {processMessages, simulateTick, runtime}
+

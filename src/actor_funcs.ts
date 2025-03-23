@@ -1,13 +1,14 @@
-import {actor, position, message, world} from "./struct"
-import {position_add} from "./pos_functions"
-import {move} from "./moves"
+import {actor, position, message, world, World, GameActor} from "./struct";
+import {position_add} from "./pos_functions";
+import {move} from "./moves.js";
 
 function make_actor(p: position): actor
 {
-    let act: actor = {
+    const act: actor = {
+        name: `Actor ${Math.floor(Math.random()*2)}`,
         location: p,
         actions: {move},
-        send: function (msg: message) {
+        send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);
             }
@@ -38,9 +39,25 @@ function make_actor(p: position): actor
 
 function update_actor_position(a: actor, p: position): actor
 {
-    let new_actor: actor = make_actor(p);
+    const new_actor: actor = make_actor(p);
     new_actor.update = a.update;
     new_actor.send = a.send;
     return new_actor;
 }
 
+function updateActor(actor: GameActor) {
+ /////On doit ajouter la logique de l'update
+  if (actor.health > 0) {
+      console.log(`${actor.name} is alive and ready for updates.`);
+      const updatedActor = actor.update(actor); 
+      console.log(`${actor.name} has been updated.`);
+      Object.assign(actor, updatedActor);
+  } else {
+      console.log(`${actor.name} cannot be updated because they are dead.`);
+
+  }
+}
+
+
+
+export {make_actor, update_actor_position, updateActor};
