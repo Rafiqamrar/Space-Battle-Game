@@ -29,7 +29,7 @@ function make_actor(p: position): actor
             return { ...newActor, mailbox: [] };
           }
           
-    }
+    };
     //let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));
      // act.actions.move = move;
     return act;

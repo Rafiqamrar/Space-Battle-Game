@@ -74,5 +74,5 @@ actor2.send(actor1, { key: "unknown", params: [] });*/
 runtime(world, 2);
 
 
-export {processMessages, simulateTick, runtime}
+export {processMessages, simulateTick, runtime};
 

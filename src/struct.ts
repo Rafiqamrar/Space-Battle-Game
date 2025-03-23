@@ -1,4 +1,4 @@
-import {processMessages} from "./runtime.js"
+import {processMessages} from "./runtime.js";
 
 type position = {
     x : number ; 
