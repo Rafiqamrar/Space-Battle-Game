@@ -1,4 +1,4 @@
-import {actor, position, message, world, World, GameActor} from "./struct";
+import {actor, position, message,world, World, GameActor} from "./struct";
 import {position_add} from "./pos_functions";
 import {move} from "./moves.js";
 
@@ -7,23 +7,23 @@ function make_actor(p: position): actor
     const act: actor = {
         name: `Actor ${Math.floor(Math.random()*2)}`,
         location: p,
-	mailbox: [],
+	    mailbox: [],
         actions: {move},
         /*send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);
             }
             },*/
-	send: function (act: actor, msg: message):void {
-	    act.mailbox.push(msg);
+	    send: function (act: actor, msg: message):void {
+            act.mailbox.push(msg);
         },
         health: 100,
         update: function (act: actor): actor {
             let newActor = { ... act, mailbox: [] };
-	    act.mailbox.forEach(msg => {
-		if(msg.key in this.action){
-		    newActor = this.action[msg.key](newActor, ...msg.params);
-		}
+	        act.mailbox.forEach(msg => {
+		    if(msg.key in this.action){
+		        newActor = this.action[msg.key](newActor, ...msg.params);
+		    }
 	    });
 	    return newActor;
         }
