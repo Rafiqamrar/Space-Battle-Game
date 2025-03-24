@@ -7,34 +7,29 @@ function make_actor(p: position): actor
     const act: actor = {
         name: `Actor ${Math.floor(Math.random()*2)}`,
         location: p,
+	mailbox: [],
         actions: {move},
-        send: function (target: actor, msg: message) {
+        /*send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);
             }
+            },*/
+	send: function (act: actor, msg: message):void {
+	    act.mailbox.push(msg);
         },
-        mailbox: [],
         health: 100,
-        update : (actor: actor): actor => {
-            // Traiter tous les messages dans la boîte aux lettres de l'acteur
-            const newActor = actor.mailbox.reduce((updatedActor, message) => {
-              if (message.key in updatedActor.actions) {
-                // Appliquer l'action correspondante si elle existe
-                return updatedActor.actions[message.key](updatedActor, ...message.params);
-              }
-              return updatedActor; // Si aucune action ne correspond, retourner l'acteur inchangé
-            }, actor);
-          
-            // Retourner un nouvel acteur avec la boîte aux lettres vide
-            return { ...newActor, mailbox: [] };
-          }
-          
-    };
-    //let move = (a:actor, dx: number): actor => make_actor(position_add_x(a.location, dx));
-     // act.actions.move = move;
+        update: function (act: actor): actor {
+            let newActor = { ... act, mailbox: [] };
+	    act.mailbox.forEach(msg => {
+		if(msg.key in this.action){
+		    newActor = this.action[msg.key](newActor, ...msg.params);
+		}
+	    });
+	    return newActor;
+        }
+    }
     return act;
 }
-
 //function add_to_mailbox(a: actor, msg: message): actor;
 
 function update_actor_position(a: actor, p: position): actor
