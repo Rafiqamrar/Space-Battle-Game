@@ -1,4 +1,5 @@
-import { terminal } from 'terminal-kit';
+import * as terminalKit from 'terminal-kit';
+const terminal = terminalKit.terminal;
 import { world, actor } from "./struct" ;
 
 
