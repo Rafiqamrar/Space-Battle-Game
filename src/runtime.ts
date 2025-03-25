@@ -55,8 +55,8 @@ function runtime(world: world, ticks: number) {
         console.log(`Tick ${i + 1}:`);
         simulateTick(world);
         console.log(world.actors);
-        console.log(world.actors[0]);
-        actor5.send(actor4, { key: "move", params: [2, 3] }); 
+        world.actors[1].send(world.actors[0], { key: "move", params: [66, 79] });
+        //actor5.send(actor4, { key: "move", params: [2, 3] }); 
     }
 }
 
@@ -137,7 +137,6 @@ const pos5: position = {x: 25, y: 39};
 const actor5: actor = make_actor(pos5, "rafiq");
 
 
-actor4.send(actor3, { key: "move", params: [66, 79] });
 
 //world.actors.push(actor1, actor2, actor3);
 world.actors.push(actor3, actor4, actor5);

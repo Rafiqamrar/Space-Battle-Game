@@ -1,6 +1,6 @@
 import { make_actor } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
-import {actor} from "./struct.js";
+import {actor, message} from "./struct.js";
 
 const move = (act: actor, dx: number, dy: number): actor => ({
    ...act,
@@ -27,7 +27,13 @@ function update_func (act : actor): actor {
    return newActor;
  }
 
+ function send_func (act1: actor, msg: message): actor {
+   let newAct: actor = act1;
+   newAct.mailbox.push(msg);
+   return newAct;
+}
 
-export {move, collide, update_func};
+
+export {move, collide, update_func, send_func};
 
 

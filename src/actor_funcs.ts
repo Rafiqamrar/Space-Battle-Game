@@ -1,6 +1,6 @@
 import {actor, position, message} from "./struct";
 import {position_add} from "./pos_functions";
-import {move, update_func, collide} from "./moves.js";
+import {move, update_func, collide, send_func} from "./moves.js";
 
 function make_actor(p: position, name: string): actor
 {
@@ -14,9 +14,7 @@ function make_actor(p: position, name: string): actor
                this.actions[msg.key](this, ...msg.params);
             }
             },*/
-	    send: function (act1: actor, msg: message):void {
-            act1.mailbox.push(msg);
-        },
+	    send: send_func,
         health: 100,
         update: update_func,
     }
