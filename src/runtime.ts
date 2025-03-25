@@ -45,14 +45,8 @@ function processMessages(actor: actor) {
 
 //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
 function simulateTick(world: world) {
-    world.tick(); 
-    // world.actors.forEach(actor => {
-    //     processMessages(actor); 
-    //     updateActor(actor); 
-    // });
-    world.actors.forEach(actor => {
-        actor.update(actor)
-    });
+    world.tick();
+    world.actors = world.actors.map(actor => actor.update(actor));
 }
 
 //////// fonction qui gère l'exécution du jeu sur un nombre donné de ticks.
@@ -60,9 +54,8 @@ function runtime(world: world, ticks: number) {
     for (let i = 0; i < ticks; i++) {
         console.log(`Tick ${i + 1}:`);
         simulateTick(world);
-        console.log(actor3.location);
-        console.log(actor4.location);
-        console.log(actor5.location);
+        console.log(world.actors);
+        console.log(world.actors[0]);
     }
 }
 
@@ -129,15 +122,16 @@ const pos4: position = {x: 12, y: 11};
 const actor4: actor = make_actor(pos4, "salah");
 
 const pos5: position = {x: 25, y: 39};
-const actor5: actor = make_actor(pos5, "rafik");
+const actor5: actor = make_actor(pos5, "rafiq");
 
+
+actor4.send(actor3, { key: "move", params: [66, 79] });
 
 //world.actors.push(actor1, actor2, actor3);
 world.actors.push(actor3, actor4, actor5);
 //actor1.send(actor2, { key: "move", params: [2, 3] }); 
 //actor2.send(actor1, { key: "collide", params: [] });
 
-actor4.send(actor3, { key: "move", params: [66, 79] });
 runtime(world, 2);
 
 
