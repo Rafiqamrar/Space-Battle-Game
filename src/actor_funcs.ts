@@ -5,7 +5,7 @@ import {move, update_func, collide, send_func} from "./moves.js";
 function make_actor(p: position, name: string): actor
 {
     const act: actor = {
-        name: `Actor ${name}}`,
+        name: `Actor ${name}`,
         location: p,
 	    mailbox: [],
         actions: {move, collide},
