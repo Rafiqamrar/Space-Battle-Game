@@ -1,20 +1,24 @@
-var term = require( 'terminal-kit' ).terminal ;
-import { world, actor } from "./struct" ;
 
+// @ts-ignore
+import { default as T } from "terminal-kit";
+
+import { world, actor } from "./struct" ;
+//console.log(T)
+console.log(T.terminal)
 
 
 function visualize(wrd: world, width: number, height: number): void {
-    term.clear();
+    T.terminal.clear();
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
             let act = wrd.actors.find(a => a.location.x === x && a.location.y === y);
             if (act) {
-                term.bold.red('X'); 
+                T.terminal.bold.red('X'); 
             } else {
-                term.white('. '); 
+                T.terminal.white('. '); 
             }
         }
-        term('\n'); 
+        T.termimal('\n'); 
     }
 }
 const wrd: world = {
