@@ -7,17 +7,17 @@ function make_actor(p: position, name: string): actor
     const act: actor = {
         name: `Actor ${name}`,
         location: p,
-	    mailbox: [],
+        mailbox: [],
         actions: {move, collide},
         /*send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);
             }
             },*/
-	    send: send_func,
+        send: send_func,
         health: 100,
         update: update_func,
-    }
+    };
     return act;
 }
 //function add_to_mailbox(a: actor, msg: message): actor;
