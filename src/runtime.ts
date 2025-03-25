@@ -1,13 +1,13 @@
 
 
-import {World, GameActor, world} from "./struct.js";
+import {world, actor} from "./struct.js";
 import {updateActor} from "./actor_funcs.js";
 import {position_add} from "./pos_functions.js";
 
 
 
 //////// fonction qui traite les messages reçus par un acteur.
-function processMessages(actor: GameActor) {
+function processMessages(actor: actor) {
     while (actor.mailbox.length > 0) {
         const message = actor.mailbox.shift(); 
         if (!message) {
@@ -44,7 +44,7 @@ function processMessages(actor: GameActor) {
 }
 
 //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
-function simulateTick(world: World) {
+function simulateTick(world: world) {
     world.tick(); 
     world.actors.forEach(actor => {
         processMessages(actor); 
@@ -53,14 +53,14 @@ function simulateTick(world: World) {
 }
 
 //////// fonction qui gère l'exécution du jeu sur un nombre donné de ticks.
-function runtime(world: World, ticks: number) {
+function runtime(world: world, ticks: number) {
     for (let i = 0; i < ticks; i++) {
         console.log(`Tick ${i + 1}:`);
         simulateTick(world);
     }
 }
 
-const world = new World();
+/*const world = new World();
 const actor1 = new GameActor("Actor 1", 1, 2, 100);
 const actor2 = new GameActor("Actor 2", 3, 4, 80);
 
@@ -68,8 +68,59 @@ world.addActor(actor1);
 world.addActor(actor2);
 actor1.send(actor2, { key: "move", params: [2, 3] }); 
 actor2.send(actor1, { key: "collide", params: [] }); 
-/*actor1.send(actor2, { key: "tick", params: [] });    
-actor2.send(actor1, { key: "unknown", params: [] });*/
+actor1.send(actor2, { key: "tick", params: [] });    
+actor2.send(actor1, { key: "unknown", params: [] });
+
+runtime(world, 2);*/
+
+const world: world = {
+    actors: [],
+    tick: () => {
+        console.log('World tick simulated.');
+        world.actors.forEach(actor => {
+            const message = { key: "tick", params: [] }; 
+           // actor.mailbox.push(message); 
+        });
+    }
+};
+
+const actor1: actor = {
+    name: "Actor 1",
+    location: { x: 1, y: 2 },
+    send: (target, message) => {
+        target.mailbox.push(message); 
+        console.log(`Message sent from ${actor1.name} to ${target.name}: ${message.key}`);
+    },
+    actions: {},
+    mailbox: [],
+    health: 100,
+    update: (actor) => {
+        processMessages(actor); 
+        return actor; 
+    }
+};
+
+const actor2: actor = {
+    name: "Actor 2",
+    location: { x: 3, y: 4 },
+    send: (target, message) => {
+        target.mailbox.push(message);
+        console.log(`Message sent from ${actor2.name} to ${target.name}: ${message.key}`);
+    },
+    actions: {},
+    mailbox: [],
+    health: 80,
+    update: (actor) => {
+        processMessages(actor);
+        actor.mailbox = [];
+        return actor;
+    }
+};
+
+
+world.actors.push(actor1, actor2);
+actor1.send(actor2, { key: "move", params: [2, 3] }); 
+actor2.send(actor1, { key: "collide", params: [] }); 
 
 runtime(world, 2);
 

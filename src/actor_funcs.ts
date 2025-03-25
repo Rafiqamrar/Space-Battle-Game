@@ -1,4 +1,4 @@
-import {actor, position, message,world, World, GameActor} from "./struct";
+import {actor, position, message} from "./struct";
 import {position_add} from "./pos_functions";
 import {move} from "./moves.js";
 
@@ -40,7 +40,7 @@ function update_actor_position(a: actor, p: position): actor
     return new_actor;
 }
 
-function updateActor(actor: GameActor) {
+function updateActor(actor: actor) {
  /////On doit ajouter la logique de l'update
   if (actor.health > 0) {
       console.log(`${actor.name} is alive and ready for updates.`);
