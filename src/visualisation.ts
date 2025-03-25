@@ -18,7 +18,7 @@ function visualize(wrd: world, width: number, height: number): void {
                 T.terminal.white('. '); 
             }
         }
-        T.termimal('\n'); 
+        T.terminal('\n'); 
     }
 }
 const wrd: world = {
