@@ -1,7 +1,7 @@
 
 
-import {world, actor} from "./struct.js";
-import {updateActor} from "./actor_funcs.js";
+import {world, actor, position} from "./struct.js";
+import {make_actor, updateActor} from "./actor_funcs.js";
 import {position_add} from "./pos_functions.js";
 
 
@@ -60,8 +60,9 @@ function runtime(world: world, ticks: number) {
     for (let i = 0; i < ticks; i++) {
         console.log(`Tick ${i + 1}:`);
         simulateTick(world);
-        actor1.send(actor2, { key: "move", params: [5, 7] }); 
-        actor2.send(actor1, { key: "collide", params: [1, 3] }); 
+        console.log(actor3.location);
+        console.log(actor4.location);
+        console.log(actor5.location);
     }
 }
 
@@ -121,12 +122,22 @@ const actor2: actor = {
         return actor;
     }
 };
+const pos3: position = {x: 5, y: 3};
+const actor3: actor = make_actor(pos3, "adam");
+
+const pos4: position = {x: 12, y: 11};
+const actor4: actor = make_actor(pos4, "salah");
+
+const pos5: position = {x: 25, y: 39};
+const actor5: actor = make_actor(pos5, "rafik");
 
 
-world.actors.push(actor1, actor2);
-actor1.send(actor2, { key: "move", params: [2, 3] }); 
-actor2.send(actor1, { key: "collide", params: [] }); 
+//world.actors.push(actor1, actor2, actor3);
+world.actors.push(actor3, actor4, actor5);
+//actor1.send(actor2, { key: "move", params: [2, 3] }); 
+//actor2.send(actor1, { key: "collide", params: [] });
 
+actor4.send(actor3, { key: "move", params: [66, 79] });
 runtime(world, 2);
 
 
