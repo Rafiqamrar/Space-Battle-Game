@@ -8,7 +8,7 @@ const move = (act: actor, dx: number, dy: number): actor => ({
 });
 
 const collide =(actor : actor, damage: number ) => {
-   let newAct: actor = actor;
+   const newAct: actor = actor;
    newAct.health -= damage;
    if (newAct.health <= 0) {
      console.log("Actor has died.");

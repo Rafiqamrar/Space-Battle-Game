@@ -97,4 +97,4 @@ const actor2: actor = {
 
 
 wrd.actors.push(actor1, actor2);
-visualize(wrd,5,5)
+visualize(wrd,5,5);
