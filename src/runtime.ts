@@ -56,9 +56,21 @@ function runtime(world: world, ticks: number) {
         simulateTick(world);
         console.log(world.actors);
         console.log(world.actors[0]);
+        actor5.send(actor4, { key: "move", params: [2, 3] }); 
     }
 }
 
+
+/*function runtime(world: World, ticks: number): void {
+    Array.from({ length: ticks }).forEach((_, i) => {
+        console.log(`Tick ${i + 1}:`);
+        simulateTick(world);
+        console.log(world.actors);
+        console.log(world.actors[0]);
+        actor5.send(actor4, { key: "move", params: [2, 3] });
+    });
+}
+*/
 /*const world = new World();
 const actor1 = new GameActor("Actor 1", 1, 2, 100);
 const actor2 = new GameActor("Actor 2", 3, 4, 80);
@@ -129,7 +141,7 @@ actor4.send(actor3, { key: "move", params: [66, 79] });
 
 //world.actors.push(actor1, actor2, actor3);
 world.actors.push(actor3, actor4, actor5);
-//actor1.send(actor2, { key: "move", params: [2, 3] }); 
+//actor5.send(actor4, { key: "move", params: [2, 3] }); 
 //actor2.send(actor1, { key: "collide", params: [] });
 
 runtime(world, 2);
