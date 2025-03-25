@@ -4,10 +4,10 @@ import { default as T } from "terminal-kit";
 
 import { world, actor } from "./struct" ;
 //console.log(T)
-console.log(T.terminal)
+//console.log(T.terminal)
 
 
-function visualize(wrd: world, width: number, height: number): void {
+/*function visualize(wrd: world, width: number, height: number): void {
     T.terminal.clear();
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
@@ -20,7 +20,40 @@ function visualize(wrd: world, width: number, height: number): void {
         }
         T.terminal('\n'); 
     }
+}*/
+
+
+function visualize(wrd: world, width: number, height: number): void {
+    T.terminal.clear();
+
+    const printRow = (y: number, x: number): void => {
+        if (x >= width) {
+            T.terminal('\n');
+            return;
+        }
+
+        const actor = wrd.actors.find(a => a.location.x === x && a.location.y === y);
+        if (actor) {
+            T.terminal.bold.red('X');
+        } else {
+            T.terminal.white('. ');
+        }
+
+        printRow(y, x + 1);
+    };
+
+    const printGrid = (y: number): void => {
+        if (y >= height) return;
+
+        printRow(y, 0);
+        printGrid(y + 1);
+    };
+
+    printGrid(0);
 }
+
+
+
 const wrd: world = {
     actors: [],
     tick: () => {
