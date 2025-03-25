@@ -14,8 +14,8 @@ function make_actor(p: position): actor
                this.actions[msg.key](this, ...msg.params);
             }
             },*/
-	    send: function (act: actor, msg: message):void {
-            act.mailbox.push(msg);
+	    send: function (act1: actor, msg: message):void {
+            act1.mailbox.push(msg);
         },
         health: 100,
         update: function (act: actor): actor {
