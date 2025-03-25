@@ -19,10 +19,10 @@ function make_actor(p: position): actor
         },
         health: 100,
         update: function (act: actor): actor {
-            let newActor = { ... act, mailbox: [] };
+            let newActor: actor = { ... act, mailbox: [] };
 	        act.mailbox.forEach(msg => {
-		    if(msg.key in act.action){
-		        newActor = act.action[msg.key](newActor, ...msg.params);
+		    if(msg.key in act.actions){
+		        newActor = act.actions[msg.key](newActor, ...msg.params);
 		    }
 	    });
 	    return newActor;
