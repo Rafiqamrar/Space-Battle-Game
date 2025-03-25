@@ -2,10 +2,10 @@ import {actor, position, message} from "./struct";
 import {position_add} from "./pos_functions";
 import {move, update_func, collide} from "./moves.js";
 
-function make_actor(p: position): actor
+function make_actor(p: position, name: string): actor
 {
     const act: actor = {
-        name: `Actor ${Math.floor(Math.random()*2)}`,
+        name: `Actor ${name}}`,
         location: p,
 	    mailbox: [],
         actions: {move, collide},
@@ -26,7 +26,7 @@ function make_actor(p: position): actor
 
 function update_actor_position(a: actor, p: position): actor
 {
-    const new_actor: actor = make_actor(p);
+    const new_actor: actor = make_actor(p, "hamido");
     new_actor.update = a.update;
     new_actor.send = a.send;
     return new_actor;
