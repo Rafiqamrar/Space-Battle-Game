@@ -27,11 +27,9 @@ function update_func (act : actor): actor {
    return newActor;
  }
 
- function send_func (act1: actor, msg: message): actor {
-   let newAct: actor = act1;
-   newAct.mailbox.push(msg);
-   return newAct;
-}
+ function send_func (act1: actor, msg: message): void {
+   act1.mailbox.push(msg);
+ }
 
 
 export {move, collide, update_func, send_func};
