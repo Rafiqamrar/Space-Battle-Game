@@ -1,6 +1,6 @@
 import {actor, position, message} from "./struct";
 import {position_add} from "./pos_functions";
-import {move} from "./moves.js";
+import {move, update_func, collide} from "./moves.js";
 
 function make_actor(p: position): actor
 {
@@ -8,7 +8,7 @@ function make_actor(p: position): actor
         name: `Actor ${Math.floor(Math.random()*2)}`,
         location: p,
 	    mailbox: [],
-        actions: {move},
+        actions: {move, collide},
         /*send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);
@@ -18,15 +18,7 @@ function make_actor(p: position): actor
             act1.mailbox.push(msg);
         },
         health: 100,
-        update: function (act: actor): actor {
-            let newActor: actor = { ... act, mailbox: [] };
-	        act.mailbox.forEach(msg => {
-		    if(msg.key in act.actions){
-		        newActor = act.actions[msg.key](newActor, ...msg.params);
-		    }
-	    });
-	    return newActor;
-        }
+        update: update_func,
     }
     return act;
 }

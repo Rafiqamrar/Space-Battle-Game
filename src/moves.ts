@@ -1,49 +1,33 @@
+import { make_actor } from "./actor_funcs.js";
+import { position_add } from "./pos_functions.js";
 import {actor} from "./struct.js";
 
 const move = (act: actor, dx: number, dy: number): actor => ({
    ...act,
-   location: { x: act.location.x + dx, y: act.location.y + dy }
+   location: position_add(act.location, dx, dy)
 });
 
-move: (actor :actor , dx :number , dy: number ) => {
-   actor.location.x += dx;
-   actor.location.y += dy;
-   return actor;
-};
-
-const takeDamage =(actor : actor, damage: number ) => {
-   actor.health -= damage;
-   if (actor.health <= 0) {
+const collide =(actor : actor, damage: number ) => {
+   let newAct: actor = actor;
+   newAct.health -= damage;
+   if (newAct.health <= 0) {
      console.log("Actor has died.");
    }
-   return actor;
+   return newAct;
 };
 
-
-const attack= (actor1: actor , actor2 : actor) => {
-   const damage = 10; // Example fixed damage
-   actor2 = takeDamage(actor2, damage);
-   return actor2;
-};
-
-
-function update (actor : actor): actor {
+function update_func (act : actor): actor {
+   let newActor: actor = { ... act, mailbox: [] };
    // Process all messages in the mailbox
-   actor.mailbox.forEach(message => {
-     const action = actor.actions[message.key];
-     if (action) {
-       actor = action(actor, ...message.params);
-     }
-   });
- 
-   // Empty the mailbox after processing messages
-   actor.mailbox = [];
-   return actor;
+   act.mailbox.forEach(msg => {
+      if(msg.key in act.actions){
+          newActor = act.actions[msg.key](newActor, ...msg.params);
+      }
+     });
+   return newActor;
  }
- 
 
 
-
-export {move};
+export {move, collide, update_func};
 
 
