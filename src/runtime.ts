@@ -95,38 +95,7 @@ const world: world = {
     }
 };
 
-const actor1: actor = {
-    name: "Actor 1",
-    location: { x: 1, y: 2 },
-    send: (target, message) => {
-        target.mailbox.push(message); 
-        console.log(`Message sent from ${actor1.name} to ${target.name}: ${message.key}`);
-    },
-    actions: {},
-    mailbox: [],
-    health: 100,
-    update: (actor) => {
-        processMessages(actor); 
-        return actor; 
-    }
-};
 
-const actor2: actor = {
-    name: "Actor 2",
-    location: { x: 3, y: 4 },
-    send: (target, message) => {
-        target.mailbox.push(message);
-        console.log(`Message sent from ${actor2.name} to ${target.name}: ${message.key}`);
-    },
-    actions: {},
-    mailbox: [],
-    health: 80,
-    update: (actor) => {
-        processMessages(actor);
-        actor.mailbox = [];
-        return actor;
-    }
-};
 const pos3: position = {x: 5, y: 3};
 const actor3: actor = make_actor(pos3, "adam");
 
@@ -138,10 +107,8 @@ const actor5: actor = make_actor(pos5, "rafiq");
 
 
 
-//world.actors.push(actor1, actor2, actor3);
 world.actors.push(actor3, actor4, actor5);
-//actor5.send(actor4, { key: "move", params: [2, 3] }); 
-//actor2.send(actor1, { key: "collide", params: [] });
+
 
 runtime(world, 2);
 
