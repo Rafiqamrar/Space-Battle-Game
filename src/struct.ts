@@ -28,7 +28,7 @@ type actor = {
     health: number;
     update: (actor : actor) => actor;                            // Handles the actor list of messages
                                                          // and returns a new updated actor with an empty mailbox
-
+}
 // La classe World représente l'ensemble du monde du jeu contenant les acteurs et la logique du jeu(par exemple : l'ajout des acteurs et l'envoie du message tick aux autres acteurs)
 export class World {
     actors: GameActor[] = [];
