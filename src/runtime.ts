@@ -46,9 +46,12 @@ function processMessages(actor: actor) {
 //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
 function simulateTick(world: world) {
     world.tick(); 
+    // world.actors.forEach(actor => {
+    //     processMessages(actor); 
+    //     updateActor(actor); 
+    // });
     world.actors.forEach(actor => {
-        processMessages(actor); 
-        updateActor(actor); 
+        actor.update(actor)
     });
 }
 
@@ -57,6 +60,8 @@ function runtime(world: world, ticks: number) {
     for (let i = 0; i < ticks; i++) {
         console.log(`Tick ${i + 1}:`);
         simulateTick(world);
+        actor1.send(actor2, { key: "move", params: [5, 7] }); 
+        actor2.send(actor1, { key: "collide", params: [1, 3] }); 
     }
 }
 
