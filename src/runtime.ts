@@ -1,8 +1,8 @@
 
 
-import {world, actor, position} from "./struct.js";
-import {make_actor} from "./actor_funcs.js";
-import {position_add} from "./pos_functions.js";
+import { world, actor, position } from "./struct.js";
+import { make_actor } from "./actor_funcs.js";
+import { position_add } from "./pos_functions.js";
 import { displayActors } from "./display.js";
 import { checkCollisions } from "./temp.js";
 
@@ -20,7 +20,7 @@ export function runtime_spawn(a: actor) {
 //////// fonction qui traite les messages reçus par un acteur.
 function processMessages(actor: actor) {
     while (actor.mailbox.length > 0) {
-        const message = actor.mailbox.shift(); 
+        const message = actor.mailbox.shift();
         if (!message) {
             console.error(`Error: Received an undefined message for ${actor.name}.`);
             continue;
@@ -35,7 +35,7 @@ function processMessages(actor: actor) {
                 break;
 
             case "collide":
-                actor.health -= 10; 
+                actor.health -= 10;
                 console.log(`${actor.name} collided and now has ${actor.health} health.`);
 
                 displayActors(world.actors);
@@ -57,13 +57,13 @@ function processMessages(actor: actor) {
 }
 
 // //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
- function simulateTick(world: world, i: number) {
+function simulateTick(world: world, i: number) {
     world.tick(i);
     world.actors = world.actors.map(actor => actor.update(actor));
-    world.actors.push(...new_actors_buffer) ; 
-    new_actors_buffer.length =0 ; 
-    checkCollisions(world) ; 
-    displayActors(world.actors) ; 
+    world.actors.push(...new_actors_buffer);
+    new_actors_buffer.length = 0;
+    checkCollisions(world);
+    displayActors(world.actors);
 }
 
 
@@ -71,7 +71,7 @@ function processMessages(actor: actor) {
 function runtime(world: world, ticks: number) {
     for (let i = 0; i < ticks; i++) {
         console.log(`Tick ${i + 1}:`);
-        simulateTick(world, i) ; 
+        simulateTick(world, i);
         console.log(world.actors);
         //world.actors[1].send(world.actors[0], { key: "move", params: [66, 79] });
         //world.actors[2].send(world.actors[0], { key: "collide", params: [20] });
@@ -108,8 +108,8 @@ const world: world = {
     tick: (i: number) => {
         console.log('World tick simulated.');
         world.actors.forEach(actor => {
-            const message = { key: "tick", params: [i] }; 
-            actor.mailbox.push(message); 
+            const message = { key: "tick", params: [i] };
+            actor.mailbox.push(message);
         });
         //world.actors[1].send(world.actors[1], { key: "move", params: [-1, -1] });
         console.log(world.actors);
@@ -119,13 +119,13 @@ const world: world = {
 
 
 
-const pos3: position = {x: 5, y: 3};
+const pos3: position = { x: 5, y: 3 };
 const actor3: actor = make_actor(pos3, "adam");
 
-const pos4: position = {x: 12, y: 11};
+const pos4: position = { x: 12, y: 11 };
 const actor4: actor = make_actor(pos4, "salah");
 
-const pos5: position = {x: 15, y: 9};
+const pos5: position = { x: 15, y: 9 };
 const actor5: actor = make_actor(pos5, "rafiq");
 
 
@@ -137,5 +137,5 @@ runtime(world, 7);
 
 
 //export {processMessages, simulateTick, runtime};
-export {processMessages, runtime};
+export { processMessages, runtime };
 

@@ -1,27 +1,18 @@
 import {position, actor, world,message} from "./struct.js";
 import {make_actor} from "./actor_funcs.js";
-import {update_func} from "./moves.js";
+import {update_func, detect_collisions} from "./moves.js";
 
 function checkCollisions(world: world): void {
-    for (let i = 0; i < world.actors.length; i++) {
-        for (let j = i + 1; j < world.actors.length; j++) {
-            //console.log(world.actors[i]);
-            if (world.actors[i].location.x === world.actors[j].location.x && 
-                world.actors[i].location.y === world.actors[j].location.y) {
-        
-                console.log(`${world.actors[i].name} collides with ${world.actors[j].name}`);
-
-               /*const collisionMessage: message = { key: 'collide', params: [i, j] };
-                world.actors[i].send(world.actors[j], collisionMessage);
-                world.actors[j].send(world.actors[i], collisionMessage);*/
-                world.actors[i].mailbox.push({ key: "collide", params: [] });
-                world.actors[j].mailbox.push({ key: "collide", params: [] });
-
-            }
+    const collisions: string[] = detect_collisions(world.actors);
+    const collidedActors: actor[] = world.actors.map(actor => {
+        const collided = collisions.includes(actor.name); // returns true or false whether actor.name is in the collisions list
+        if (collided) {
+            actor.send(actor, {key: "collide", params: []})
+            return actor;
         }
-    }
+        return actor;
+    })
 }
-
 
 
 /*const world: world = {
