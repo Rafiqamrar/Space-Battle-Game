@@ -1,61 +1,19 @@
 import {actor, position, message} from "./struct";
 import {position_add} from "./pos_functions.js";
-import {move, update_func, collide, send_func} from "./moves.js";
-import { runtime_spawn } from "./runtime.js";
-
-export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10): actor {
-    let proj: actor = {
-        name: `🔫 ${name}`,
-        location: pos,
-        health: 1,
-        mailbox: [],
-        actions: {},
-        send: () => {},
-        update: () => proj,
-    };
+import {move, update_func, collide, send_func , shoot} from "./moves.js";
 
 
-    const tick = (a: actor): actor => {
-        const newPos = position_add(a.location, velocity[0], velocity[1]);
-        return make_projectile(newPos, velocity, name);
-    };
 
-    proj.actions.tick = tick;
 
-    proj.send = (target: actor, msg) => {
-        target.mailbox.push(msg);
-    };
-
-    proj.update = (a) => {
-        let updated = a;
-        for (const msg of a.mailbox) {
-            const action = a.actions[msg.key];
-            if (action) {
-                updated = action(updated, ...msg.params);
-            }
-        }
-        updated.mailbox = [];
-        return updated;
-    };
-
-    return proj;
-}
 ////// make_projectile({x: 10, y: 5}, [1, 0], "bullet")
 function make_actor(p: position, name: string): actor
 {
-    const tick = (a: actor, i: number): actor => {
-        if (i < 1) {
-        const bullet = make_projectile(position_add(a.location, 1, 0), [1, 0], name + "_shot");
-        runtime_spawn(bullet);
-        return a;
-        }
-        return a;
-    };  //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
+  //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
     const act: actor = {
         name: `Actor ${name}`,
         location: p,
         mailbox: [],
-        actions: {move, collide, tick},
+        actions: {move, collide, shoot},
         /*send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);

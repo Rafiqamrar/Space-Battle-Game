@@ -1,6 +1,8 @@
 import { make_actor } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
-import {actor, message} from "./struct.js";
+import {actor, message , position} from "./struct.js";
+import { runtime_spawn } from "./runtime.js";
+
 
 const move = (act: actor, dx: number, dy: number): actor => ({
    ...act,
@@ -52,6 +54,52 @@ function detect_collisions(actors: actor[]): string[] {
   return Array.from(collided); // on retourne la liste des acteurs en collision
 }
 
-export {move, collide, update_func, send_func, detect_collisions};
+export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10): actor {
+  let proj: actor = {
+      name: `🔫 ${name}`,
+      location: pos,
+      health: 1,
+      mailbox: [],
+      actions: {},
+      send: () => {},
+      update: () => proj,
+  };
+
+
+  const tick = (a: actor): actor => {
+      const newPos = position_add(a.location, velocity[0], velocity[1]);
+      return make_projectile(newPos, velocity, name);
+  };
+
+  proj.actions.tick = tick;
+
+  proj.send = (target: actor, msg) => {
+      target.mailbox.push(msg);
+  };
+
+  proj.update = (a) => {
+      let updated = a;
+      for (const msg of a.mailbox) {
+          const action = a.actions[msg.key];
+          if (action) {
+              updated = action(updated, ...msg.params);
+          }
+      }
+      updated.mailbox = [];
+      return updated;
+  };
+
+  return proj;
+}
+
+const shoot  = (a: actor ): actor => {
+ 
+  const bullet = make_projectile(position_add(a.location, 1, 0), [1, 0], a.name + "_shot");
+  runtime_spawn(bullet);
+  return a;
+};
+
+
+export {move, collide, update_func, send_func, detect_collisions, shoot  };
 
 
