@@ -43,9 +43,12 @@ export function make_projectile(pos: position, velocity: [number, number], name 
 ////// make_projectile({x: 10, y: 5}, [1, 0], "bullet")
 function make_actor(p: position, name: string): actor
 {
-    const tick = (a: actor): actor => {
+    const tick = (a: actor, i: number): actor => {
+        if (i < 1) {
         const bullet = make_projectile(position_add(a.location, 1, 0), [1, 0], name + "_shot");
         runtime_spawn(bullet);
+        return a;
+        }
         return a;
     };  //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
     const act: actor = {

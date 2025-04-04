@@ -14,7 +14,7 @@ type message = {
 
 type world ={
     actors : actor[] ; 
-    tick : ()=>void ; 
+    tick : (i: number)=>void ; 
 }
 
 type actor = {
