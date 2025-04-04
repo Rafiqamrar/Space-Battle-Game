@@ -75,7 +75,7 @@ function simulateTick(world: world) {
     );
 }
 
-
+/*
 //////// fonction qui gère l'exécution du jeu sur un nombre donné de ticks.
 function runtime(world: world, ticks: number) {
     for (let i = 0; i < ticks; i++) {
@@ -86,6 +86,20 @@ function runtime(world: world, ticks: number) {
         //world.actors[2].send(world.actors[0], { key: "collide", params: [20] });
         //actor5.send(actor4, { key: "move", params: [2, 3] }); 
     }
+}
+*/
+
+function runtime(world :world , ticks : number){
+    if (world.actors[0].clock >= ticks){
+        return ; 
+    }
+    if (world.actors[0].clock === 2){
+        world.actors[1].send(world.actors[0], { key: "move", params: [-2, -2] });
+    }
+    console.log(`Tick ${world.actors[0].clock + 1} :`);
+    simulateTick(world);
+    //console.log(world.actors);
+    runtime(world , ticks) ; 
 }
 
 
@@ -121,7 +135,7 @@ const world: world = {
             actor.mailbox.push(message);
         });
         //world.actors[1].send(world.actors[1], { key: "move", params: [-1, -1] });
-        console.log(world.actors);
+        //console.log(world.actors);
         world.actors = world.actors.map(actor => actor.update(actor));
     }
 };
@@ -142,7 +156,7 @@ const actor5: actor = make_actor(pos5, "rafiq");
 world.actors.push(actor3, actor4, actor5);
 
 
-runtime(world, 3);
+runtime(world, 6);
 
 
 //export {processMessages, simulateTick, runtime};
