@@ -107,8 +107,7 @@ function createBackground()
 	) ;
 	//*/
 	
-	sprites.planet = ScreenBuffer.loadSync( "/home/dina/projet_functionelle_1/pr106-actor-26238"
-        + '/data/saturn.sbuf' ) ;
+	sprites.planet = ScreenBuffer.loadSync( './data/saturn.sbuf' ) ;
 	
 	createBackgroundStars( sprites.background.width * sprites.background.height * 0.004 ) ;
 	createBackgroundTrails( sprites.background.width * sprites.background.height * 0.008 ) ;
@@ -191,8 +190,7 @@ function createSpaceship()
 	) ;
 	*/
 	
-	sprites.spaceship = ScreenBuffer.loadSync( "/home/dina/projet_functionelle_1/pr106-actor-26238"
-        + '/data/spaceship1.sbuf' ) ;
+	sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
 	
 	sprites.spaceship.x = 3 ;
 	sprites.spaceship.y = Math.floor( viewport.height / 2 - sprites.spaceship.height / 2 ) ;
