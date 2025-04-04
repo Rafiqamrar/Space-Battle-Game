@@ -35,7 +35,7 @@ function update_func (act : actor): actor {
 
 
 function detect_collisions(actors: actor[]): string[] {
-  const positions: Record<string, string> = {};
+  const positions: { [key: string]: string } = {};
   // positions : associe une position "x,y" => au nom de l'acteur qui y est déjà
 
   const collided: Set<string> = new Set();
