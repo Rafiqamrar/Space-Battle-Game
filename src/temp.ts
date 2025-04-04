@@ -11,40 +11,20 @@ function checkCollisions(world: world): void {
         
                 console.log(`${world.actors[i].name} collides with ${world.actors[j].name}`);
 
-                const collisionMessage: message = { key: 'collide', params: [i, j] };
+               /*const collisionMessage: message = { key: 'collide', params: [i, j] };
                 world.actors[i].send(world.actors[j], collisionMessage);
-                world.actors[j].send(world.actors[i], collisionMessage);
-               /* update_func(world.actors[i]);
-                update_func(world.actors[j]);*/
+                world.actors[j].send(world.actors[i], collisionMessage);*/
+                world.actors[i].mailbox.push({ key: "collide", params: [] });
+                world.actors[j].mailbox.push({ key: "collide", params: [] });
+
             }
         }
     }
 }
 
-function collides(actorA: actor, actorB: actor): boolean {
-    const dx = actorA.location.x - actorB.location.x;
-    const dy = actorA.location.y - actorB.location.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    return distance < 20; 
-}
-
-function moveActor(actor: actor, newPosition: position, actors: actor[]): boolean {
-    const originalPosition = { ...actor.location };
-    actor.location = newPosition;
-    for (const other of actors) {
-        if (other !== actor && collides(actor, other)) {
-            actor.location = originalPosition;
-            console.log(`${actor.name} ne peut pas se déplacer vers (${newPosition.x}, ${newPosition.y}) à cause de ${other.name}.`);
-            return false; 
-        }
-    }
-
-    console.log(`${actor.name} se déplace vers (${newPosition.x}, ${newPosition.y}).`);
-    return true;
-}
 
 
-const world: world = {
+/*const world: world = {
     actors: [],
     tick: () => {
         console.log('World tick simulated.');
@@ -74,3 +54,47 @@ for (let tick = 0; tick < 2; tick++) {
     world.tick(); 
     
 }
+
+
+function testCollisionsAndMovement() {
+    const world: world = {
+        actors: [],
+        tick: () => {
+            console.log('World tick simulated.');
+            world.actors.forEach(actor => {
+                const message = { key: "tick", params: [] };
+            });
+            checkCollisions(world);
+        }
+    };
+
+
+    const actor1: actor = make_actor({ x: 6, y: 7 }, "Adam");
+    const actor2: actor = make_actor({ x: 6, y: 7 }, "Salah"); 
+    const actor3: actor = make_actor({ x: 1, y: 2 }, "Rafiq");
+    const actor4: actor = make_actor({ x: 10, y: 20 }, "Me");
+   // const actor4: actor = make_actor({ x: 10, y: 20 }, "Me");
+
+    world.actors.push(actor1, actor2, actor3, actor4);
+
+    console.log("Test de la fonction collides:");
+    const collisionResult = collides(actor1, actor2);
+    console.log(`Collision entre ${actor1.name} et ${actor2.name}: ${collisionResult}`);
+
+
+    console.log("Test de la fonction moveActor:");
+    const newPosition: position = { x: 10, y: 20 }; 
+    const moved = moveActor(actor1, newPosition, world.actors);
+    if (moved) {
+        console.log(`${actor1.name} a été déplacé vers (${newPosition.x}, ${newPosition.y}).`);
+    } else {
+        console.log(`${actor1.name} n'a pas pu se déplacer vers (${newPosition.x}, ${newPosition.y}) à cause d'une collision.`);
+    }
+
+    console.log("Vérification des collisions après le mouvement:");
+    checkCollisions(world);
+}
+
+testCollisionsAndMovement();*/
+
+export {checkCollisions};
