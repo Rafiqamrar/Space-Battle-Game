@@ -19,6 +19,7 @@ function make_actor(p: position, name: string): actor
                this.actions[msg.key](this, ...msg.params);
             }
             },*/
+        clock: 0,
         send: send_func,
         health: 100,
         update: update_func,

@@ -24,6 +24,7 @@ type actor = {
     };
     mailbox: message[];
     health: number;
+    clock? : number; // what time is it ? (the number of ticks played so far)
     update: (actor : actor) => actor;                            // Handles the actor list of messages
                                                          // and returns a new updated actor with an empty mailbox
 }

@@ -61,10 +61,9 @@ export function make_projectile(pos: position, velocity: [number, number], name 
       health: 1,
       mailbox: [],
       actions: {},
-      send: () => {},
-      update: () => proj,
+      send: send_func,
+      update: update_func,
   };
-
 
   const tick = (a: actor): actor => {
       const newPos = position_add(a.location, velocity[0], velocity[1]);
@@ -73,29 +72,17 @@ export function make_projectile(pos: position, velocity: [number, number], name 
 
   proj.actions.tick = tick;
 
-  proj.send = (target: actor, msg) => {
-      target.mailbox.push(msg);
-  };
-
-  proj.update = (a) => {
-      let updated = a;
-      for (const msg of a.mailbox) {
-          const action = a.actions[msg.key];
-          if (action) {
-              updated = action(updated, ...msg.params);
-          }
-      }
-      updated.mailbox = [];
-      return updated;
-  };
-
   return proj;
 }
 
 const shoot  = (a: actor ): actor => {
- 
+
+  console.log(a.clock%5);
+  if (a.clock%5 == 0) {
   const bullet = make_projectile(position_add(a.location, 1, 0), [1, 0], a.name + "_shot");
   runtime_spawn(bullet);
+  return a;
+  }
   return a;
 };
 
