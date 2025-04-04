@@ -57,18 +57,22 @@ function processMessages(actor: actor) {
 }
 
 // //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
-// function simulateTick(world: world) {
-//     world.tick();
-//     world.actors = world.actors.map(actor => actor.update(actor));
-// }
+ function simulateTick(world: world) {
+    world.tick();
+    world.actors = world.actors.map(actor => actor.update(actor));
+    world.actors.push(...new_actors_buffer) ; 
+    new_actors_buffer.length =0 ; 
+    checkCollisions(world) ; 
+    displayActors(world.actors) ; 
+}
 
 
 //////// fonction qui gère l'exécution du jeu sur un nombre donné de ticks.
 function runtime(world: world, ticks: number) {
     for (let i = 0; i < ticks; i++) {
         console.log(`Tick ${i + 1}:`);
-        world.tick();
-        //console.log(world.actors);
+        simulateTick(world) ; 
+        console.log(world.actors);
         //world.actors[1].send(world.actors[0], { key: "move", params: [66, 79] });
         //world.actors[2].send(world.actors[0], { key: "collide", params: [20] });
         //actor5.send(actor4, { key: "move", params: [2, 3] }); 
@@ -107,8 +111,8 @@ const world: world = {
             const message = { key: "tick", params: [] }; 
             actor.mailbox.push(message); 
         });
-        world.actors[1].send(world.actors[1], { key: "move", params: [-1, -1] });
-        console.log(world.actors[1]);
+        //world.actors[1].send(world.actors[1], { key: "move", params: [-1, -1] });
+        console.log(world.actors);
         world.actors = world.actors.map(actor => actor.update(actor));
     }
 };
