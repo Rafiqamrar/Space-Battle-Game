@@ -32,6 +32,26 @@ function update_func (act : actor): actor {
  }
 
 
-export {move, collide, update_func, send_func};
+function detect_collisions(actors: Actor[]): string[] {
+  const positions: Record<string, string> = {};
+  // positions : associe une position "x,y" => au nom de l'acteur qui y est déjà
+
+    const collided: Set<string> = new Set();
+    // collided : contiendra les noms des acteurs en collision (sans doublons)
+    
+    actors.forEach(actor => {
+	const key = `${actor.location.x},${actor.location.y}`;
+	if (positions[key]) {
+	    collided.add(actor.name);
+	    collided.add(positions[key]);
+	} else {
+	    positions[key] = actor.name;
+	}
+    });
+    
+    return Array.from(collided); // on retourne la liste des acteurs en collision
+}
+
+export {move, collide, update_func, send_func, detect_collisions};
 
 
