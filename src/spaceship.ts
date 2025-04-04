@@ -35,6 +35,32 @@ import { world, actor } from "./struct" ;
 
 
 import  fs  from  "fs"; 
+
+function generateArrowSbuf() {
+	const sourcePath = './data/arrow.txt' ;
+	const targetPath = './data/arrow.sbuf' ;
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier arrow.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+
+	const arrowBuffer = ScreenBuffer.createFromChars(
+		{
+			attr: { color: 'cyan', bold: true },
+			transparencyChar: ' ',
+			transparencyType: ScreenBuffer.TRANSPARENCY
+		},
+		content
+	);
+
+	arrowBuffer.saveSync(targetPath);
+	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+}
+
+
 let term;
 var ScreenBuffer = T.ScreenBuffer ;
 
@@ -190,7 +216,8 @@ function createSpaceship()
 	) ;
 	*/
 	
-	sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
+	//sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
+	sprites.spaceship = ScreenBuffer.loadSync( './data/arrow.sbuf' ) ;
 	
 	sprites.spaceship.x = 3 ;
 	sprites.spaceship.y = Math.floor( viewport.height / 2 - sprites.spaceship.height / 2 ) ;
@@ -257,9 +284,11 @@ function animate()
 }
 
 
+generateArrowSbuf();
 
-init( function() {
-	animate() ;
-} ) ;
+init(function () {
+	animate();
+});
+
 
 
