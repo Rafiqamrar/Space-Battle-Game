@@ -10,7 +10,7 @@ function make_actor(p: position, name: string): actor
 {
   //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
     const act: actor = {
-        name: `Actor ${name}`,
+        name: `${name}`,
         location: p,
         mailbox: [],
         actions: {move, collide, shoot},

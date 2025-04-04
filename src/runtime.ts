@@ -58,21 +58,24 @@ function processMessages(actor: actor) {
 // //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
 function simulateTick(world: world) {
     world.actors.forEach(actor => {
-        const message = { key: "shoot", params: [] };
+        const message = { key: "shoot", params: [1, 0] };
         actor.mailbox.push(message);
     });
+    const message2 = { key: "shoot", params: [-2, 0] }
+    world.actors[2].send(world.actors[2], message2);
     world.tick();
     world.actors = world.actors.map(actor => actor.update(actor));
     world.actors.push(...new_actors_buffer);
     new_actors_buffer.length = 0;
     checkCollisions(world);
-    displayActors(world.actors);
+    world.actors = world.actors.filter(actor => actor.health > 0);
     world.actors = world.actors.map(actor => {
         let newAct = actor;
         newAct.clock = actor.clock + 1;
         return newAct;
     }
     );
+    displayActors(world.actors);
 }
 
 /*
@@ -135,20 +138,20 @@ const world: world = {
             actor.mailbox.push(message);
         });
         //world.actors[1].send(world.actors[1], { key: "move", params: [-1, -1] });
-        //console.log(world.actors);
+        console.log(world.actors[2]);
         world.actors = world.actors.map(actor => actor.update(actor));
     }
 };
 
 
 
-const pos3: position = { x: 5, y: 3 };
-const actor3: actor = make_actor(pos3, "adam");
+const pos3: position = { x: 7, y: 4 };
+const actor3: actor = make_actor(pos3, "adam chle7");
 
 const pos4: position = { x: 12, y: 11 };
 const actor4: actor = make_actor(pos4, "salah");
 
-const pos5: position = { x: 15, y: 9 };
+const pos5: position = { x: 15, y: 4 };
 const actor5: actor = make_actor(pos5, "rafiq");
 
 
@@ -156,7 +159,7 @@ const actor5: actor = make_actor(pos5, "rafiq");
 world.actors.push(actor3, actor4, actor5);
 
 
-runtime(world, 6);
+runtime(world, 7);
 
 
 //export {processMessages, simulateTick, runtime};

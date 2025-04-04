@@ -75,11 +75,10 @@ export function make_projectile(pos: position, velocity: [number, number], name 
   return proj;
 }
 
-const shoot  = (a: actor ): actor => {
-
+const shoot  = (a: actor, vx : number, vy: number): actor => {
   console.log(a.clock%5);
   if (a.clock%5 == 0) {
-  const bullet = make_projectile(position_add(a.location, 1, 0), [1, 0], a.name + "_shot");
+  const bullet = make_projectile(position_add(a.location, 1, 0), [vx, vy], a.name + "_shot"); // vx = 1, vy = 0
   runtime_spawn(bullet);
   return a;
   }
