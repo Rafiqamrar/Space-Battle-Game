@@ -16,7 +16,7 @@ export function runtime_spawn(a: actor) {
 }
 
 
-
+/*
 //////// fonction qui traite les messages reçus par un acteur.
 function processMessages(actor: actor) {
     while (actor.mailbox.length > 0) {
@@ -55,6 +55,7 @@ function processMessages(actor: actor) {
         }
     }
 }
+*/
 
 // //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
 function simulateTick(world: world, i: number) {
@@ -137,5 +138,5 @@ runtime(world, 7);
 
 
 //export {processMessages, simulateTick, runtime};
-export { processMessages, runtime };
+export { runtime };
 

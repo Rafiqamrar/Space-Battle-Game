@@ -1,5 +1,3 @@
-import {processMessages} from "./runtime.js";
-
 type position = {
     x : number ; 
     y : number ; 
