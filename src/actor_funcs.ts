@@ -24,9 +24,8 @@ function make_actor(p: position, name: string): actor
 
 function update_actor_position(a: actor, p: position): actor
 {
-    const new_actor: actor = make_actor(p, "hamido");
-    new_actor.update = a.update;
-    new_actor.send = a.send;
+    const new_actor: actor = a;
+    new_actor.location = p;
     return new_actor;
 }
 
