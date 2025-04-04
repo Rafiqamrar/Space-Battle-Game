@@ -159,7 +159,7 @@ const actor5: actor = make_actor(pos5, "rafiq");
 world.actors.push(actor3, actor4, actor5);
 
 
-runtime(world, 7);
+runtime(world, 9);
 
 
 //export {processMessages, simulateTick, runtime};
