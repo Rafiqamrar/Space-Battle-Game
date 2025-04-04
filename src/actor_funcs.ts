@@ -28,6 +28,20 @@ function make_actor(p: position, name: string): actor
 }
 //function add_to_mailbox(a: actor, msg: message): actor;
 
+function generate_wall(p:position){
+    const wall:actor={
+        name:  `🧱`, 
+        location: p,
+        mailbox: [],
+        actions:{},
+        clock: 0,
+        send: send_func,
+        health: -1,
+        update: update_func,
+    };
+    return wall;
+}
+
 function update_actor_position(a: actor, p: position): actor
 {
     const new_actor: actor = a;
