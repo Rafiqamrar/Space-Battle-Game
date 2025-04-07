@@ -30,7 +30,7 @@ function simulateTick(world: world) {
     world.actors = world.actors.filter(actor => actor.health > 0);
     world.actors = world.actors.map(actor => {
         const newAct = actor;
-        newAct.clock = actor.clock + 1;
+        newAct.clock = (actor.clock ?? 0) + 1;
         return newAct;
     }
     );
@@ -51,18 +51,24 @@ function runtime(world: world, ticks: number) {
 }
 */
 
-function runtime(world :world , ticks : number){
-    if (world.actors[0].clock >= ticks){
-        return ; 
+function runtime(world: world, ticks: number) {
+    const actor0 = world.actors[0];
+    const actor1 = world.actors[1];
+    if (!actor0 || !actor1 || actor0.clock === undefined) {
+        console.warn("Acteurs non initialisés correctement !");
+        return;
     }
-    if (world.actors[0].clock === 2){
-        world.actors[1].send(world.actors[0], { key: "move", params: [-2, -2] });
+    if (actor0.clock >= ticks) {
+        return;
     }
-    console.log(`Tick ${world.actors[0].clock + 1} :`);
+    if (actor0.clock === 2) {
+        actor1.send(actor0, { key: "move", params: [-2, -2] });
+    }
+    console.log(`Tick ${actor0.clock + 1} :`);
     simulateTick(world);
-    //console.log(world.actors);
-    runtime(world , ticks) ; 
+    runtime(world, ticks);
 }
+
 
 
 /*function runtime(world: World, ticks: number): void {
