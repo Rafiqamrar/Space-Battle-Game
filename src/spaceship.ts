@@ -62,12 +62,12 @@ function generateArrowSbuf() {
 
 
 let term;
-var ScreenBuffer = T.ScreenBuffer ;
+let ScreenBuffer = T.ScreenBuffer ;
 
 
 
 // Buffers
-var viewport , sprites = {} ;
+let viewport , sprites = {} ;
 
 
 
@@ -144,7 +144,7 @@ function createBackground()
 
 function createBackgroundTrails( nTrails )
 {
-	var i , j , x , y , length ;
+	let i , j , x , y , length ;
 	
 	for ( i = 0 ; i < nTrails ; i ++ )
 	{
@@ -167,7 +167,7 @@ function createBackgroundTrails( nTrails )
 
 function createBackgroundStars( nStars )
 {
-	var i , x , y , c , char , stars = [ '*' , '.' , 'o' , '+' , '°' ] ;
+	let i , x , y , c , char , stars = [ '*' , '.' , 'o' , '+' , '°' ] ;
 	
 	for ( i = 0 ; i < nStars ; i ++ )
 	{
@@ -188,7 +188,7 @@ function createBackgroundStars( nStars )
 
 function createBackgroundPlanets( nPlanets )
 {
-	var i , x , y ;
+	let i , x , y ;
 	
 	for ( i = 0 ; i < nPlanets ; i ++ )
 	{
@@ -257,13 +257,13 @@ function nextPosition()
 
 
 
-var frames = 0 ;
+let frames = 0 ;
 
 function draw()
 {
 	sprites.background.draw( { dst: viewport , tile: true } ) ;
 	sprites.spaceship.draw( { dst: viewport , blending: true , wrap: 'both' } ) ;
-	var stats = viewport.draw( { delta: true } ) ;
+	let stats = viewport.draw( { delta: true } ) ;
 	//var stats = viewport.draw() ;
 	
 	term.moveTo.eraseLine.bgWhite.green( 1 , 1 ,

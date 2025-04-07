@@ -43,11 +43,11 @@ function detect_collisions(actors: actor[]): string[] {
 
   actors.forEach(actor => {
 	const key = `${actor.location.x},${actor.location.y}`;
-	if (positions[key]) {
-	    collided.add(actor.name);
-	    collided.add(positions[key]);
-	} else {
-	    positions[key] = actor.name;
+	if(positions[key]){
+  collided.add(actor.name);
+  collided.add(positions[key]);
+  } else {
+      positions[key] = actor.name;
 	}
   });
   
@@ -55,7 +55,7 @@ function detect_collisions(actors: actor[]): string[] {
 }
 
 export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10): actor {
-  let proj: actor = {
+  const proj: actor = {
       name: `🔫 ${name}`,
       location: pos,
       health: 1,
@@ -77,7 +77,7 @@ export function make_projectile(pos: position, velocity: [number, number], name 
 
 const shoot  = (a: actor, vx : number, vy: number): actor => {
   console.log(a.clock%5);
-  if (a.clock%5 == 0) {
+  if (a.clock%5 === 0) {
   const bullet = make_projectile(position_add(a.location, 1, 0), [vx, vy], a.name + "_shot"); // vx = 1, vy = 0
   runtime_spawn(bullet);
   return a;

@@ -1,7 +1,7 @@
 import { add_actor } from "../src/actor_action" ;
 import { make_actor } from "../src/actor_funcs";
 import { world, actor, position } from "../src/struct";
-import { visualize } from "../src/visualisation"
+import { visualize } from "../src/visualisation";
 
 const world1: world = {
     actors: [],
@@ -28,9 +28,9 @@ function test_make_actor(){
 function test_add_actor(){
     const pos3: position = {x: 5, y: 3};
     const actor3: actor = make_actor(pos3, "lola 1");
-    add_actor(actor3 , world1)
+    add_actor(actor3 , world1);
     visualize(world1,15,15);
 }
 
-test_make_actor()
+test_make_actor();
 test_add_actor();
