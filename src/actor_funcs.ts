@@ -1,6 +1,6 @@
-import {actor, position, message} from "./struct";
+import {actor, position, message} from "./struct.js";
 import {position_add} from "./pos_functions.js";
-import {move, update_func, collide, send_func , shoot} from "./moves.js";
+import {move, update_func, collide, send_func , shoot, pickup} from "./moves.js";
 
 
 
@@ -62,8 +62,19 @@ function updateActor(actor: actor) {
   }
 }
 
+function checkPickupConditions(a: actor): actor {
+    if (a.location.x % 7=== 0 && a.location.y % 4 === 0) {
+        return pickup(a, 30);
+    }
+    if (a.health <= 5) {
+        return pickup(a, 10);
+    }
+    return a; 
+}
 
 
-export {make_actor, update_actor_position, updateActor};
+
+
+export {make_actor, update_actor_position, updateActor, checkPickupConditions};
 
 

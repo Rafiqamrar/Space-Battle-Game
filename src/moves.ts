@@ -1,4 +1,4 @@
-import { make_actor } from "./actor_funcs.js";
+import { checkPickupConditions } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
 import {actor, message , position} from "./struct.js";
 import { runtime_spawn } from "./runtime.js";
@@ -26,6 +26,7 @@ function update_func (act : actor): actor {
           newActor = act.actions[msg.key](newActor, ...msg.params);
       }
      });
+   newActor = checkPickupConditions(newActor);
    return newActor;
  }
 
@@ -86,8 +87,13 @@ const shoot = (a: actor, vx: number, vy: number): actor => {
   return a;
 };
 
+function pickup(a: actor, amount: number): actor {
+  const newHealth = Math.min(200, a.health + amount); 
+  return { ...a, health: newHealth };
+}
 
 
-export {move, collide, update_func, send_func, detect_collisions, shoot  };
+
+export {move, collide, update_func, send_func, detect_collisions, shoot, pickup };
 
 

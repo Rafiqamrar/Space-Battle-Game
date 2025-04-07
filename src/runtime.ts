@@ -1,7 +1,7 @@
 import { world, actor, position } from "./struct.js";
 import { make_actor } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
-import { displayActors } from "./display.js";
+import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
 
 //C’est un **buffer temporaire** (file d’attente) dans lequel on stocke **les nouveaux acteurs** à ajouter **pendant** un `tick`.
@@ -34,7 +34,7 @@ function simulateTick(world: world) {
         return newAct;
     }
     );
-    displayActors(world.actors);
+    displayGame(world.actors);
 }
 
 /*
