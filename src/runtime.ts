@@ -118,13 +118,13 @@ function initRuntime(): world {
         }
     };
 
-    const pos3: position = { x: 7, y: 4 };
+    const pos3: position = { x: 1, y: 11 };
     const actor3: actor = make_actor(pos3, "adam chle7");
 
     const pos4: position = { x: 12, y: 11 };
     const actor4: actor = make_actor(pos4, "salah");
 
-    const pos5: position = { x: 5, y: 7 };
+    const pos5: position = { x: 150, y: 11 };
     const actor5: actor = make_actor(pos5, "rafiq");
 
     world.actors.push(actor3, actor4, actor5);

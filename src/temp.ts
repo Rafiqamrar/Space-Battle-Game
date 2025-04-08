@@ -7,7 +7,7 @@ function checkCollisions(world: world): void {
     const collidedActors: actor[] = world.actors.map(actor => {
         const collided = collisions.includes(actor.name); // returns true or false whether actor.name is in the collisions list
         if (collided) {
-            actor.send(actor, {key: "collide", params: [150]});
+            actor.send(actor, {key: "collide", params: [40]});
             console.log(`${actor.name} collided`);
             return actor;
         }

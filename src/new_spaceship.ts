@@ -30,6 +30,7 @@
 import { default as T } from "terminal-kit";
 
 import { world, actor, position, message} from "./struct.js";
+import { checkCollisions} from "./temp.js";
 //console.log(T)
 //console.log(T.terminal)
 
@@ -118,7 +119,7 @@ function init(callback: () => void) {
 		term.moveTo.eraseLine.bgWhite.green(1, 1, 'Arrow keys: move the ship - Q/Ctrl-C: Quit\n');
 		term.hideCursor();
 		term.grabInput();
-		term.on('key', inputs);
+		term.on('key', inputs2);
 		callback();
 	});
 }
@@ -183,6 +184,28 @@ function inputs(key: string) {
 	}
 }
 
+function inputs2(key) {
+    switch (key) {
+    case 'UP':
+	wld.actors[0].send(wld.actors[0],{ key: "move", params: [0,-2] });
+	break;
+    case 'DOWN':
+	wld.actors[0].send(wld.actors[0], { key: "move", params: [0,2] });
+	break;
+    case 'LEFT':
+	wld.actors[0].send(wld.actors[0], { key: "move", params: [-1,0] });
+	break;
+    case 'RIGHT':
+	wld.actors[0].send(wld.actors[0], { key: "move", params: [1,0] });
+	break;
+    case 'q':
+    case 'CTRL_C':
+	terminate();
+	break;
+    }
+}
+
+
 function nextPosition() {
 	sprites.background.x--;
 }
@@ -204,15 +227,13 @@ function draw() {
 }
 
 function animate() {
-	draw();
-	const message1 = { key: "move", params: [0,1] };
-	wld.actors[0].mailbox.push(message1);
-	const message2 = { key: "move", params: [1,0] };
-	wld.actors[1].mailbox.push(message2);
-	wld.actors[0] = wld.actors[0].update(wld.actors[0]);
-	wld.actors[1] = wld.actors[1].update(wld.actors[1]);
-	nextPosition();
-	setTimeout(animate, 50);
+    draw();
+    const message1 = { key: "move", params: [1,0] };
+    checkCollisions(wld);
+    wld.actors = wld.actors.filter(actor => actor.health > 0);
+    wld.actors = wld.actors.map(actor => actor.update(actor));
+    nextPosition();
+    setTimeout(animate, 50);
 }
 
 generateActorSbuf();
@@ -221,3 +242,5 @@ generateArrowSbuf();
 init(() => {
 	animate();
 });
+
+export {viewport};
