@@ -83,6 +83,29 @@ function generateArrowSbuf1() {
 	arrowBuffer.saveSync(targetPath);
 	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
 }
+function generateArrowSbuf3() {
+	const sourcePath = './data/spaceship.txt' ;
+	const targetPath = './data/spaceship.sbuf' ;
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier arrow.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+
+	const arrowBuffer = ScreenBuffer.createFromChars(
+		{
+			attr: { color: 'cyan', bold: true },
+			transparencyChar: ' ',
+			transparencyType: ScreenBuffer.TRANSPARENCY
+		},
+		content
+	);
+
+	arrowBuffer.saveSync(targetPath);
+	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+}
 
 function generateArrowSbuf2() {
 	const sourcePath = './data/enemy.txt' ;
