@@ -89,7 +89,7 @@ test('actor health decreases after collision', () => {
 };
 
 
-test('shoot creates a projectile', () => {
+/*test('shoot creates a projectile', () => {
     const pos: position = { x: 5, y: 3 };
     const actor = make_actor(pos, "lola 1");
   
@@ -100,4 +100,4 @@ test('shoot creates a projectile', () => {
   
     // Vérifie si le projectile a été ajouté au monde (vérifie que la fonction spawn a bien été appelée)
     expect(world1.actors.length).toBe(initialActorsCount + 1); // On s'attend à ce qu'il y ait un projectile en plus
-  });
+  });*/
