@@ -30,7 +30,7 @@ function make_actor(p: position, name: string): actor
 
 function generate_wall(p:position){
     const wall:actor={
-        name:  `🧱`, 
+        name:  "wall", 
         location: p,
         mailbox: [],
         actions:{},
@@ -41,6 +41,22 @@ function generate_wall(p:position){
     };
     return wall;
 }
+
+
+function generate_enemy(p:position){
+    const enemy:actor={
+        name:  "enemy", 
+        location: p,
+        mailbox: [],
+        actions:{shoot,collide},
+        clock: 0,
+        send: send_func,
+        health: 10,
+        update: update_func,
+    };
+    return enemy;
+}
+
 
 function update_actor_position(a: actor, p: position): actor
 {

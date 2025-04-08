@@ -1,9 +1,11 @@
+
 import { add_actor } from "../src/actor_action" ;
 import { make_actor } from "../src/actor_funcs";
 import { world, actor, position } from "../src/struct";
 import { visualize } from "../src/visualisation";
-
-const world1: world = {
+import { position_add } from "../src/pos_functions";
+import {move, update_func, collide, send_func , shoot, pickup} from "../src/moves";
+/*const world1: world = {
     actors: [],
     tick: () => {
         console.log('World tick simulated.');
@@ -33,4 +35,69 @@ function test_add_actor(){
 }
 
 test_make_actor();
-test_add_actor();
+test_add_actor();*/
+
+
+
+test('create actor with correct position and name', () => {
+  const pos: position = { x: 5, y: 3 };
+  const actor = make_actor(pos, "lola 1");
+
+  // Vérifie le nom de l'acteur
+  expect(actor.name).toBe("lola 1");
+
+  // Vérifie la position de l'acteur
+  expect(actor.location.x).toBe(5);
+  expect(actor.location.y).toBe(3);
+});
+
+
+
+test('move actor by dx and dy', () => {
+    const pos: position = { x: 5, y: 3 };
+    const actor = make_actor(pos, "lola 1");
+  
+    const movedActor = move(actor, 3, 4);  // Déplace l'acteur de (3, 4)
+  
+    // Vérifie que la position a été mise à jour correctement
+    expect(movedActor.location.x).toBe(8);
+    expect(movedActor.location.y).toBe(7);
+  });
+
+
+
+test('actor health decreases after collision', () => {
+    const pos: position = { x: 5, y: 3 };
+    const actor = make_actor(pos, "lola 1");
+  
+    const damagedActor = collide(actor, 30);  // L'acteur subit 30 points de dégâts
+  
+    // Vérifie que la santé a été réduite
+    expect(damagedActor.health).toBe(70);  // La santé initiale était 100, donc 100 - 30 = 70
+  });
+
+
+  const world1: world = {
+    actors: [],
+    tick: () => {
+        console.log('World tick simulated.');
+        world1.actors.forEach(actor => {
+            const message = { key: "tick", params: [] }; 
+           // actor.mailbox.push(message); 
+        });
+    }
+};
+
+
+test('shoot creates a projectile', () => {
+    const pos: position = { x: 5, y: 3 };
+    const actor = make_actor(pos, "lola 1");
+  
+    const initialActorsCount = world1.actors.length;
+  
+    // Appelle la fonction shoot
+    shoot(actor, 1, 0);  // Crée un projectile
+  
+    // Vérifie si le projectile a été ajouté au monde (vérifie que la fonction spawn a bien été appelée)
+    expect(world1.actors.length).toBe(initialActorsCount + 1); // On s'attend à ce qu'il y ait un projectile en plus
+  });
