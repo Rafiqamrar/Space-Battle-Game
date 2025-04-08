@@ -50,7 +50,7 @@ const wld: world = initRuntime();
 
 function fill_sprites(sprites: Record<string, any>, wld: world) {
 	wld.actors.forEach(actor => {
-		sprites[actor.name] = ScreenBuffer.loadSync('./data/actor.sbuf')
+		sprites[actor.name] = ScreenBuffer.loadSync('./data/actor.sbuf');
 		sprites[actor.name].x = actor.location.x;
 		sprites[actor.name].y = actor.location.y;
 	});

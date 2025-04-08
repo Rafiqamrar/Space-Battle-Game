@@ -20,8 +20,8 @@ const collide =(actor : actor, damage: number ) => {
 
 function update_func (act : actor): actor {
    let newActor: actor = { ... act, mailbox: []  };
-   newActor.history = act.history
-   newActor.history[act.clock] = act.mailbox   
+   newActor.history = act.history;
+   newActor.history[act.clock] = act.mailbox ;  
    // Process all messages in the mailbox
    act.mailbox.forEach(msg => {
       if(msg.key in act.actions){
@@ -52,7 +52,7 @@ function doIntersect(p1: position, p2: position, p3: position, p4: position): bo
   const detA = det(dx1, -dx2, dy1, -dy2);
   const detT = det(p3.x - p1.x, -dx2, p3.y - p1.y, -dy2);
   const detS = det(dx1, p3.x - p1.x, dy1, p3.y - p1.y);
-  if (detA==0) return false ; 
+  if (detA===0) return false ; 
   // Résolution pour t et s
   const t = detT / detA;
   const s = detS / detA;
@@ -71,10 +71,10 @@ function transform(position :number[]){
 }
 
 function detect_collisions_dynamicly(actors : actor[]): string[] {
-  let list :actor[] =[] ; 
+  const list :actor[] =[] ; 
   for (let i=0 ; i <actors.length ; i++){
     for (let j=i+1 ; j<actors.length ;j++){
-        if(is_interssected([actors[i].location , transform(actors[i].mailbox.filter(item => item.key == "move")[0].params)],[actors[j].location , transform(actors[j].mailbox.filter(item => item.key =="move")[0].params)  ])){
+        if(is_interssected([actors[i].location , transform(actors[i].mailbox.filter(item => item.key === "move")[0].params)],[actors[j].location , transform(actors[j].mailbox.filter(item => item.key ==="move")[0].params)  ])){
           list.push(actors[i]) ;
           list.push(actors[j]) ;
         }
