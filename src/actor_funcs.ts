@@ -94,6 +94,6 @@ function checkPickupConditions(a: actor): actor {
 
 
 
-export {make_actor, update_actor_position, updateActor, checkPickupConditions};
+export {make_actor, update_actor_position, updateActor, checkPickupConditions, generate_enemy};
 
 
