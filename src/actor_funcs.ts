@@ -52,7 +52,7 @@ function generate_enemy(p:position){
         mailbox: [],
         actions:{shoot,collide},
         clock: 0,
-        history : {} ,
+        history : {} ,  
         send: send_func,
         health: 10,
         update: update_func,
