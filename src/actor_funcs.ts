@@ -8,7 +8,7 @@ import {move, update_func, collide, send_func , shoot, pickup} from "./moves.js"
 ////// make_projectile({x: 10, y: 5}, [1, 0], "bullet")
 function make_actor(p: position, name: string): actor
 {
-  //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
+    //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
     const act: actor = {
         name: `${name}`,
         location: p,
@@ -20,6 +20,7 @@ function make_actor(p: position, name: string): actor
             }
             },*/
         clock: 0,
+        history : {} ,
         send: send_func,
         health: 100,
         update: update_func,
@@ -35,6 +36,7 @@ function generate_wall(p:position){
         mailbox: [],
         actions:{},
         clock: 0,
+        history : {} ,
         send: send_func,
         health: -1,
         update: update_func,
@@ -50,6 +52,7 @@ function generate_enemy(p:position){
         mailbox: [],
         actions:{shoot,collide},
         clock: 0,
+        history : {} ,  
         send: send_func,
         health: 10,
         update: update_func,

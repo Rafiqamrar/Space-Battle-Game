@@ -19,7 +19,9 @@ const collide =(actor : actor, damage: number ) => {
 };
 
 function update_func (act : actor): actor {
-   let newActor: actor = { ... act, mailbox: [] };
+   let newActor: actor = { ... act, mailbox: []  };
+   newActor.history = act.history
+   newActor.history[act.clock] = act.mailbox   
    // Process all messages in the mailbox
    act.mailbox.forEach(msg => {
       if(msg.key in act.actions){
@@ -34,6 +36,54 @@ function update_func (act : actor): actor {
    act1.mailbox.push(msg);
  }
 
+
+ function det(a: number, b: number, c: number, d: number): number {
+  return a * d - b * c;
+}
+
+// Fonction pour résoudre les équations
+function doIntersect(p1: position, p2: position, p3: position, p4: position): boolean {
+  // Calcul des coefficients du système
+  const dx1 = p2.x - p1.x;
+  const dx2 = p4.x - p3.x;
+  const dy1 = p2.y - p1.y;
+  const dy2 = p4.y - p3.y;
+  
+  const detA = det(dx1, -dx2, dy1, -dy2);
+  const detT = det(p3.x - p1.x, -dx2, p3.y - p1.y, -dy2);
+  const detS = det(dx1, p3.x - p1.x, dy1, p3.y - p1.y);
+  if (detA==0) return false ; 
+  // Résolution pour t et s
+  const t = detT / detA;
+  const s = detS / detA;
+
+  // Vérification si t et s sont dans [0, 1]
+  return t >= 0 && t <= 1 && s >= 0 && s <= 1;
+}
+
+
+
+function is_interssected(p1:position[],p2:position[]){
+  return doIntersect(p1[0] ,p1[1] ,p2[0] ,p2[1]) ;
+}
+function transform(position :number[]){
+  return {x : position[0] , y : position[1]} ;
+}
+
+function detect_collisions_dynamicly(actors : actor[]): string[] {
+  let list :actor[] =[] ; 
+  for (let i=0 ; i <actors.length ; i++){
+    for (let j=0 ; j<actors.length ;j++){
+        if(is_interssected([actors[i].location , transform(actors[i].mailbox.filter(item => item.key == "move")[0].params)],[actors[j].location , transform(actors[j].mailbox.filter(item => item.key =="move")[0].params)  ])){
+          list.push(actors[i]) ;
+          list.push(actors[j]) ;
+        }
+            
+
+    }
+  }
+  return list.map (actor => actor.name) ;
+}
 
 function detect_collisions(actors: actor[]): string[] {
   const positions: { [key: string]: string } = {};
@@ -55,6 +105,7 @@ function detect_collisions(actors: actor[]): string[] {
   return Array.from(collided); // on retourne la liste des acteurs en collision
 }
 
+
 export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10): actor {
   const proj: actor = {
       name: `🔫 ${name}`,
@@ -62,6 +113,8 @@ export function make_projectile(pos: position, velocity: [number, number], name 
       health: 1,
       mailbox: [],
       actions: {},
+      clock : 0 ,
+      history : {} ,
       send: send_func,
       update: update_func,
   };

@@ -1,5 +1,5 @@
 import { world, actor, position } from "./struct.js";
-import { make_actor } from "./actor_funcs.js";
+import { make_actor, generate_enemy, } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
@@ -34,7 +34,16 @@ function simulateTick(world: world) {
         return newAct;
     }
     );
-    displayGame(world.actors);
+    const p:position={x : Math.floor(Math.random()*20), 
+        y:Math.floor(Math.random()*20)};
+  
+
+    const enemy =generate_enemy(p);
+    const message1 = {key: "move" , params : [-1, Math.floor(Math.random()*40)-20]};
+    enemy.mailbox.push( message1); 
+    world.actors.push(enemy);
+
+    //displayGame(world.actors);
 }
 
 /*
