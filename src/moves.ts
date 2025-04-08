@@ -73,7 +73,7 @@ function transform(position :number[]){
 function detect_collisions_dynamicly(actors : actor[]): string[] {
   let list :actor[] =[] ; 
   for (let i=0 ; i <actors.length ; i++){
-    for (let j=0 ; j<actors.length ;j++){
+    for (let j=i+1 ; j<actors.length ;j++){
         if(is_interssected([actors[i].location , transform(actors[i].mailbox.filter(item => item.key == "move")[0].params)],[actors[j].location , transform(actors[j].mailbox.filter(item => item.key =="move")[0].params)  ])){
           list.push(actors[i]) ;
           list.push(actors[j]) ;
