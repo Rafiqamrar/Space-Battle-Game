@@ -37,8 +37,56 @@ import { world, actor } from "./struct" ;
 import  fs  from  "fs"; 
 
 function generateArrowSbuf() {
-	const sourcePath = './data/arrow.txt' ;
-	const targetPath = './data/arrow.sbuf' ;
+	const sourcePath = './data/player.txt' ;
+	const targetPath = './data/player.sbuf' ;
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier arrow.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+
+	const arrowBuffer = ScreenBuffer.createFromChars(
+		{
+			attr: { color: 'cyan', bold: true },
+			transparencyChar: ' ',
+			transparencyType: ScreenBuffer.TRANSPARENCY
+		},
+		content
+	);
+
+	arrowBuffer.saveSync(targetPath);
+	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+}
+
+function generateArrowSbuf1() {
+	const sourcePath = './data/nebula.txt' ;
+	const targetPath = './data/nebula.sbuf' ;
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier arrow.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+
+	const arrowBuffer = ScreenBuffer.createFromChars(
+		{
+			attr: { color: 'cyan', bold: true },
+			transparencyChar: ' ',
+			transparencyType: ScreenBuffer.TRANSPARENCY
+		},
+		content
+	);
+
+	arrowBuffer.saveSync(targetPath);
+	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+}
+
+function generateArrowSbuf2() {
+	const sourcePath = './data/enemy.txt' ;
+	const targetPath = './data/enemy.sbuf' ;
 
 	if (fs.existsSync(targetPath)) {
 		console.log('Fichier arrow.sbuf déjà généré.');
@@ -62,12 +110,13 @@ function generateArrowSbuf() {
 
 
 let term;
-var ScreenBuffer = T.ScreenBuffer ;
+const ScreenBuffer = T.ScreenBuffer ;
 
 
 
 // Buffers
-var viewport , sprites = {} ;
+let viewport;
+const sprites = {};
 
 
 
@@ -88,6 +137,7 @@ function init( callback )
 		
 		createBackground() ;
 		createSpaceship() ;
+		createSpaceship1() ;
 		
 		//term.fullscreen() ;
 		term.moveTo.eraseLine.bgWhite.green( 1 , 1 , 'Arrow keys: move the ship - Q/Ctrl-C: Quit\n' ) ;
@@ -135,16 +185,22 @@ function createBackground()
 	
 	sprites.planet = ScreenBuffer.loadSync( './data/saturn.sbuf' ) ;
 	
+	
 	createBackgroundStars( sprites.background.width * sprites.background.height * 0.004 ) ;
 	createBackgroundTrails( sprites.background.width * sprites.background.height * 0.008 ) ;
 	createBackgroundPlanets( sprites.background.width * sprites.background.height * 0.0001 ) ;
+	sprites.nebula = ScreenBuffer.loadSync('./data/nebula.sbuf');
+
+// Tu peux ajuster ce nombre selon la densité que tu veux :
+createBackgroundNebula(sprites.background.width * sprites.background.height * 0.0003);
+
 }
 
 
 
 function createBackgroundTrails( nTrails )
 {
-	var i , j , x , y , length ;
+	let i , j , x , y , length ;
 	
 	for ( i = 0 ; i < nTrails ; i ++ )
 	{
@@ -167,7 +223,8 @@ function createBackgroundTrails( nTrails )
 
 function createBackgroundStars( nStars )
 {
-	var i , x , y , c , char , stars = [ '*' , '.' , 'o' , '+' , '°' ] ;
+	let i , x , y , c , char;
+	const stars = [ '*' , '.' , 'o' , '+' , '°' ];
 	
 	for ( i = 0 ; i < nStars ; i ++ )
 	{
@@ -188,7 +245,7 @@ function createBackgroundStars( nStars )
 
 function createBackgroundPlanets( nPlanets )
 {
-	var i , x , y ;
+	let i , x , y ;
 	
 	for ( i = 0 ; i < nPlanets ; i ++ )
 	{
@@ -205,6 +262,22 @@ function createBackgroundPlanets( nPlanets )
 	}
 }
 
+function createBackgroundNebula(nNebulas) {
+	let x, y;
+
+	for (let i = 0; i < nNebulas; i++) {
+		x = Math.floor(Math.random() * sprites.background.width);
+		y = Math.floor(Math.random() * sprites.background.height);
+
+		sprites.nebula.draw({
+			dst: sprites.background,
+			x: Math.floor(x - sprites.nebula.width / 2),
+			y: Math.floor(y - sprites.nebula.height / 2),
+			blending: true,
+			wrap: 'x'
+		});
+	}
+}
 
 
 function createSpaceship()
@@ -217,13 +290,27 @@ function createSpaceship()
 	*/
 	
 	//sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
-	sprites.spaceship = ScreenBuffer.loadSync( './data/arrow.sbuf' ) ;
+	sprites.spaceship = ScreenBuffer.loadSync( './data/player.sbuf' ) ;
 	
 	sprites.spaceship.x = 3 ;
 	sprites.spaceship.y = Math.floor( viewport.height / 2 - sprites.spaceship.height / 2 ) ;
 }
 
-
+function createSpaceship1()
+{
+	/*
+	sprites.spaceship = ScreenBuffer.createFromChars(
+		{ attr: { color: 'cyan' , bold: true } , transparencyChar: '#' , transparencyType: ScreenBuffer.TRANSPARENCY } ,
+		fs.readFileSync( __dirname + '/data/spaceship1.txt' )
+	) ;
+	*/
+	
+	//sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
+	sprites.spaceship1 = ScreenBuffer.loadSync( './data/enemy.sbuf' ) ;
+	
+	sprites.spaceship1.x = 45 ;
+	sprites.spaceship1.y = Math.floor( viewport.height / 2 - sprites.spaceship.height / 2) ;
+}
 
 function inputs( key )
 {
@@ -257,13 +344,14 @@ function nextPosition()
 
 
 
-var frames = 0 ;
+let frames = 0 ;
 
 function draw()
 {
 	sprites.background.draw( { dst: viewport , tile: true } ) ;
 	sprites.spaceship.draw( { dst: viewport , blending: true , wrap: 'both' } ) ;
-	var stats = viewport.draw( { delta: true } ) ;
+	sprites.spaceship1.draw( { dst: viewport , blending: true , wrap: 'both' } ) ;
+	const stats = viewport.draw( { delta: true } ) ;
 	//var stats = viewport.draw() ;
 	
 	term.moveTo.eraseLine.bgWhite.green( 1 , 1 ,
@@ -274,10 +362,13 @@ function draw()
 	frames ++ ;
 }
 
-
+function moveEnemyOpposite() {
+		sprites.spaceship1.x--;  // L'ennemi se déplace vers la gauche
+}
 
 function animate()
 {
+	moveEnemyOpposite();
 	draw() ;
 	nextPosition() ;
 	setTimeout( animate , 50 ) ;
@@ -285,6 +376,8 @@ function animate()
 
 
 generateArrowSbuf();
+generateArrowSbuf1();
+generateArrowSbuf2();
 
 init(function () {
 	animate();

@@ -1,6 +1,6 @@
-import {actor, position, message} from "./struct";
+import {actor, position, message} from "./struct.js";
 import {position_add} from "./pos_functions.js";
-import {move, update_func, collide, send_func , shoot} from "./moves.js";
+import {move, update_func, collide, send_func , shoot, pickup} from "./moves.js";
 
 
 
@@ -28,6 +28,36 @@ function make_actor(p: position, name: string): actor
 }
 //function add_to_mailbox(a: actor, msg: message): actor;
 
+function generate_wall(p:position){
+    const wall:actor={
+        name:  "wall", 
+        location: p,
+        mailbox: [],
+        actions:{},
+        clock: 0,
+        send: send_func,
+        health: -1,
+        update: update_func,
+    };
+    return wall;
+}
+
+
+function generate_enemy(p:position){
+    const enemy:actor={
+        name:  "enemy", 
+        location: p,
+        mailbox: [],
+        actions:{shoot,collide},
+        clock: 0,
+        send: send_func,
+        health: 10,
+        update: update_func,
+    };
+    return enemy;
+}
+
+
 function update_actor_position(a: actor, p: position): actor
 {
     const new_actor: actor = a;
@@ -48,8 +78,19 @@ function updateActor(actor: actor) {
   }
 }
 
+function checkPickupConditions(a: actor): actor {
+    if (a.location.x % 7=== 0 && a.location.y % 4 === 0) {
+        return pickup(a, 30);
+    }
+    if (a.health <= 5) {
+        return pickup(a, 10);
+    }
+    return a; 
+}
 
 
-export {make_actor, update_actor_position, updateActor};
+
+
+export {make_actor, update_actor_position, updateActor, checkPickupConditions};
 
 

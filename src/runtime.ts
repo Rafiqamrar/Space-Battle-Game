@@ -1,7 +1,7 @@
 import { world, actor, position } from "./struct.js";
 import { make_actor } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
-import { displayActors } from "./display.js";
+import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
 
 //C’est un **buffer temporaire** (file d’attente) dans lequel on stocke **les nouveaux acteurs** à ajouter **pendant** un `tick`.
@@ -14,54 +14,13 @@ export function runtime_spawn(a: actor) {
 }
 
 
-/*
-//////// fonction qui traite les messages reçus par un acteur.
-function processMessages(actor: actor) {
-    while (actor.mailbox.length > 0) {
-        const message = actor.mailbox.shift();
-        if (!message) {
-            console.error(`Error: Received an undefined message for ${actor.name}.`);
-            continue;
-        }
-        console.log(`Processing message for ${actor.name}: ${message.key}`);
-
-        switch (message.key) {
-            case "move":
-                const [dx, dy] = message.params;
-                actor.location = position_add(actor.location, dx, dy);
-                console.log(`${actor.name} moved to (${actor.location.x}, ${actor.location.y})`);
-                break;
-
-            case "collide":
-                actor.health -= 10;
-                console.log(`${actor.name} collided and now has ${actor.health} health.`);
-
-                displayActors(world.actors);
-                break;
-
-            case "tick":
-                console.log(`${actor.name} processing tick operations.`);
-                // Ici, ba9i khasna nchofo les opérations automatiques à la fin d'un intervalle de temps lli ghadi ydir chaque acteur
-                if (actor.health <= 0) {
-                    console.log(`${actor.name} has died.`);
-                }
-                break;
-
-            default:
-                console.log(`Unknown message type: ${message.key}`);
-                break;
-        }
-    }
-}
-*/
-
 // //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
 function simulateTick(world: world) {
     world.actors.forEach(actor => {
         const message = { key: "shoot", params: [1, 0] };
         actor.mailbox.push(message);
     });
-    const message2 = { key: "shoot", params: [-2, 0] }
+    const message2 = { key: "shoot", params: [-2, 0] };
     world.actors[2].send(world.actors[2], message2);
     world.tick();
     world.actors = world.actors.map(actor => actor.update(actor));
@@ -70,12 +29,12 @@ function simulateTick(world: world) {
     checkCollisions(world);
     world.actors = world.actors.filter(actor => actor.health > 0);
     world.actors = world.actors.map(actor => {
-        let newAct = actor;
-        newAct.clock = actor.clock + 1;
+        const newAct = actor;
+        newAct.clock = (actor.clock ?? 0) + 1;
         return newAct;
     }
     );
-    displayActors(world.actors);
+    displayGame(world.actors);
 }
 
 /*
@@ -92,18 +51,24 @@ function runtime(world: world, ticks: number) {
 }
 */
 
-function runtime(world :world , ticks : number){
-    if (world.actors[0].clock >= ticks){
-        return ; 
+function runtime(world: world, ticks: number) {
+    const actor0 = world.actors[0];
+    const actor1 = world.actors[1];
+    if (!actor0 || !actor1 || actor0.clock === undefined) {
+        console.warn("Acteurs non initialisés correctement !");
+        return;
     }
-    if (world.actors[0].clock === 2){
-        world.actors[1].send(world.actors[0], { key: "move", params: [-2, -2] });
+    if (actor0.clock >= ticks) {
+        return;
     }
-    console.log(`Tick ${world.actors[0].clock + 1} :`);
+    if (actor0.clock === 2) {
+        actor1.send(actor0, { key: "move", params: [-2, -2] });
+    }
+    console.log(`Tick ${actor0.clock + 1} :`);
     simulateTick(world);
-    //console.log(world.actors);
-    runtime(world , ticks) ; 
+    runtime(world, ticks);
 }
+
 
 
 /*function runtime(world: World, ticks: number): void {
@@ -116,18 +81,6 @@ function runtime(world :world , ticks : number){
     });
 }
 */
-/*const world = new World();
-const actor1 = new GameActor("Actor 1", 1, 2, 100);
-const actor2 = new GameActor("Actor 2", 3, 4, 80);
-
-world.addActor(actor1);
-world.addActor(actor2);
-actor1.send(actor2, { key: "move", params: [2, 3] }); 
-actor2.send(actor1, { key: "collide", params: [] }); 
-actor1.send(actor2, { key: "tick", params: [] });    
-actor2.send(actor1, { key: "unknown", params: [] });
-
-runtime(world, 2);*/
 
 const world: world = {
     actors: [],

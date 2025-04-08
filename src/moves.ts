@@ -1,4 +1,4 @@
-import { make_actor } from "./actor_funcs.js";
+import { checkPickupConditions } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
 import {actor, message , position} from "./struct.js";
 import { runtime_spawn } from "./runtime.js";
@@ -26,6 +26,7 @@ function update_func (act : actor): actor {
           newActor = act.actions[msg.key](newActor, ...msg.params);
       }
      });
+   newActor = checkPickupConditions(newActor);
    return newActor;
  }
 
@@ -43,11 +44,11 @@ function detect_collisions(actors: actor[]): string[] {
 
   actors.forEach(actor => {
 	const key = `${actor.location.x},${actor.location.y}`;
-	if (positions[key]) {
-	    collided.add(actor.name);
-	    collided.add(positions[key]);
-	} else {
-	    positions[key] = actor.name;
+	if(positions[key]){
+  collided.add(actor.name);
+  collided.add(positions[key]);
+  } else {
+      positions[key] = actor.name;
 	}
   });
   
@@ -55,7 +56,7 @@ function detect_collisions(actors: actor[]): string[] {
 }
 
 export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10): actor {
-  let proj: actor = {
+  const proj: actor = {
       name: `🔫 ${name}`,
       location: pos,
       health: 1,
@@ -75,17 +76,24 @@ export function make_projectile(pos: position, velocity: [number, number], name 
   return proj;
 }
 
-const shoot  = (a: actor, vx : number, vy: number): actor => {
-  console.log(a.clock%5);
-  if (a.clock%5 == 0) {
-  const bullet = make_projectile(position_add(a.location, 1, 0), [vx, vy], a.name + "_shot"); // vx = 1, vy = 0
-  runtime_spawn(bullet);
-  return a;
+const shoot = (a: actor, vx: number, vy: number): actor => {
+  const currentClock = a.clock ?? 0;
+  console.log(currentClock % 5);
+  if (currentClock % 5 === 0) {
+    const bullet = make_projectile(position_add(a.location, 1, 0), [vx, vy], a.name + "_shot");
+    runtime_spawn(bullet);
   }
+
   return a;
 };
 
+function pickup(a: actor, amount: number): actor {
+  const newHealth = Math.min(200, a.health + amount); 
+  return { ...a, health: newHealth };
+}
 
-export {move, collide, update_func, send_func, detect_collisions, shoot  };
+
+
+export {move, collide, update_func, send_func, detect_collisions, shoot, pickup };
 
 
