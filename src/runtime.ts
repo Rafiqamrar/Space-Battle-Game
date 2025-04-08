@@ -96,25 +96,32 @@ const world: world = {
     }
 };
 
+function initRuntime(): world {
+    const world: world = {
+        actors: [],
+        tick: () => {
+            console.log('World tick simulated.');
+            world.actors.forEach(actor => {
+                const message = { key: "tick", params: [] };
+                actor.mailbox.push(message);
+            });
+            world.actors = world.actors.map(actor => actor.update(actor));
+        }
+    };
 
+    const pos3: position = { x: 7, y: 4 };
+    const actor3: actor = make_actor(pos3, "adam chle7");
 
-const pos3: position = { x: 7, y: 4 };
-const actor3: actor = make_actor(pos3, "adam chle7");
+    const pos4: position = { x: 12, y: 11 };
+    const actor4: actor = make_actor(pos4, "salah");
 
-const pos4: position = { x: 12, y: 11 };
-const actor4: actor = make_actor(pos4, "salah");
+    const pos5: position = { x: 5, y: 7 };
+    const actor5: actor = make_actor(pos5, "rafiq");
 
-const pos5: position = { x: 15, y: 4 };
-const actor5: actor = make_actor(pos5, "rafiq");
+    world.actors.push(actor3, actor4, actor5);
+    return world;
+}
 
+// runtime(initRuntime(), 9); //décommenter pour exécuter
 
-
-world.actors.push(actor3, actor4, actor5);
-
-
-runtime(world, 9);
-
-
-//export {processMessages, simulateTick, runtime};
-export { runtime };
-
+export { runtime, initRuntime };
