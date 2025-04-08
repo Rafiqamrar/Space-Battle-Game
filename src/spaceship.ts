@@ -37,8 +37,8 @@ import { world, actor } from "./struct" ;
 import  fs  from  "fs"; 
 
 function generateArrowSbuf() {
-	const sourcePath = './data/player.txt' ;
-	const targetPath = './data/player.sbuf' ;
+	const sourcePath = './data/arrow.txt' ;
+	const targetPath = './data/arrow.sbuf' ;
 
 	if (fs.existsSync(targetPath)) {
 		console.log('Fichier arrow.sbuf déjà généré.');
@@ -313,7 +313,7 @@ function createSpaceship()
 	*/
 	
 	//sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
-	sprites.spaceship = ScreenBuffer.loadSync( './data/player.sbuf' ) ;
+	sprites.spaceship = ScreenBuffer.loadSync( './data/arrow.sbuf' ) ;
 	
 	sprites.spaceship.x = 3 ;
 	sprites.spaceship.y = Math.floor( viewport.height / 2 - sprites.spaceship.height / 2 ) ;
