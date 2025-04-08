@@ -16,7 +16,7 @@ type world ={
 }
 
 type actor = {
-    name: string
+    name: string;
     location: position;                                  // Returns the actor location (x,y)
     send: (target: actor,message : message ) => void;                             // Send a message to an actor
     actions: {
