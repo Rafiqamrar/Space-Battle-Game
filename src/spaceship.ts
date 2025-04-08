@@ -37,8 +37,8 @@ import { world, actor } from "./struct" ;
 import  fs  from  "fs"; 
 
 function generateArrowSbuf() {
-	const sourcePath = './data/player.txt' ;
-	const targetPath = './data/player.sbuf' ;
+	const sourcePath = './data/arrow.txt' ;
+	const targetPath = './data/arrow.sbuf' ;
 
 	if (fs.existsSync(targetPath)) {
 		console.log('Fichier arrow.sbuf déjà généré.');
@@ -63,6 +63,29 @@ function generateArrowSbuf() {
 function generateArrowSbuf1() {
 	const sourcePath = './data/nebula.txt' ;
 	const targetPath = './data/nebula.sbuf' ;
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier arrow.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+
+	const arrowBuffer = ScreenBuffer.createFromChars(
+		{
+			attr: { color: 'cyan', bold: true },
+			transparencyChar: ' ',
+			transparencyType: ScreenBuffer.TRANSPARENCY
+		},
+		content
+	);
+
+	arrowBuffer.saveSync(targetPath);
+	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+}
+function generateArrowSbuf3() {
+	const sourcePath = './data/spaceship.txt' ;
+	const targetPath = './data/spaceship.sbuf' ;
 
 	if (fs.existsSync(targetPath)) {
 		console.log('Fichier arrow.sbuf déjà généré.');
@@ -290,7 +313,7 @@ function createSpaceship()
 	*/
 	
 	//sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
-	sprites.spaceship = ScreenBuffer.loadSync( './data/player.sbuf' ) ;
+	sprites.spaceship = ScreenBuffer.loadSync( './data/arrow.sbuf' ) ;
 	
 	sprites.spaceship.x = 3 ;
 	sprites.spaceship.y = Math.floor( viewport.height / 2 - sprites.spaceship.height / 2 ) ;
