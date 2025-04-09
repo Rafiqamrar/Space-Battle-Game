@@ -1,13 +1,16 @@
-import { checkPickupConditions } from "./actor_funcs.js";
+import { checkPickupConditions, make_actor } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
 import {actor, message , position} from "./struct.js";
-import { runtime_spawn } from "./runtime.js";
+import { runtime_spawn, world } from "./runtime.js";
+import {  ScreenBuffer } from "./new_spaceship.js";
 
 
 const move = (act: actor, dx: number, dy: number): actor => ({
    ...act,
    location: position_add(act.location, dx, dy)
 });
+
+
 
 const collide =(actor : actor, damage: number ) => {
    const newAct: actor = actor;
@@ -27,10 +30,13 @@ function update_func (act : actor): actor {
       if(msg.key in act.actions){
           newActor = act.actions[msg.key](newActor, ...msg.params);
       }
-     });
-   newActor = checkPickupConditions(newActor);
-   return newActor;
- }
+   });
+    if (newActor.actions.update) {
+	newActor = newActor.actions.update(newActor);
+    }
+    newActor = checkPickupConditions(newActor);
+    return newActor;
+}
 
  function send_func (act1: actor, msg: message): void {
    act1.mailbox.push(msg);
@@ -140,6 +146,37 @@ const shoot = (a: actor, vx: number, vy: number): actor => {
   return a;
 };
 
+const shoot2 = (act: actor): actor => {
+    const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
+    const projectile = make_actor(
+	{ x: act.location.x + 2, y: act.location.y },
+	"projectile_" + Date.now(),
+	projectileAffichage
+	
+    );
+    const LIFETIME = 40;
+    projectile.actions = {
+	move,
+	/*update: (self) => {
+	    return self.send(self, { key: "move", params: [1, 0] }), self;
+	    }*/
+	update: (self) => {
+	    const updated = move(self, 1, 0); // avance vers la droite
+	    const nextClock = updated.clock + 1;
+	    
+	    // Auto-destruction si temps écoulé
+	    if (nextClock >= LIFETIME) {
+		return { ...updated, clock: nextClock, health: -1 };
+	    }
+	    
+	    return { ...updated, clock: nextClock };
+	}
+	
+    };
+    return projectile;
+};
+
+
 function pickup(a: actor, amount: number): actor {
   const newHealth = Math.min(200, a.health + amount); 
   return { ...a, health: newHealth };
@@ -147,6 +184,6 @@ function pickup(a: actor, amount: number): actor {
 
 
 
-export {move, collide, update_func, send_func, detect_collisions, shoot, pickup };
+export {move, collide, update_func, send_func, detect_collisions, shoot, pickup, shoot2 };
 
 
