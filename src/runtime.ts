@@ -34,13 +34,15 @@ function simulateTick(world: world) {
         return newAct;
     }
     );
-    const p:position={x : Math.floor(Math.random()*20), 
-        y:Math.floor(Math.random()*20)};
-  
+    const p: position = {
+        x: Math.floor(Math.random() * 20),
+        y: Math.floor(Math.random() * 20)
+    };
 
-    const enemy =generate_enemy(p);
-    const message1 = {key: "move" , params : [-1, Math.floor(Math.random()*40)-20]};
-    enemy.mailbox.push( message1); 
+
+    const enemy = generate_enemy(p);
+    const message1 = { key: "move", params: [-1, Math.floor(Math.random() * 40) - 20] };
+    enemy.mailbox.push(message1);
     world.actors.push(enemy);
 
     //displayGame(world.actors);
@@ -133,4 +135,4 @@ function initRuntime(): world {
 
 // runtime(initRuntime(), 9); //décommenter pour exécuter
 
-export { runtime, initRuntime };
+export { runtime, initRuntime, world };

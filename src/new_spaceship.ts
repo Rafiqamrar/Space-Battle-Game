@@ -36,7 +36,7 @@ import { checkCollisions } from "./temp.js";
 
 
 
-import fs from "fs";
+import * as fs from "fs";
 import { make_actor } from "./actor_funcs.js";
 import { initRuntime } from "./runtime.js";
 import { shoot2 } from "./moves.js";
@@ -188,7 +188,9 @@ function inputs(key: string) {
 	}
 }
 
-function inputs2(key) {
+type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
+
+function inputs2(key: InputKey) {
 	switch (key) {
 		case 'UP':
 			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, -2] });
@@ -271,4 +273,4 @@ init(() => {
 	animate();
 });
 
-export { viewport, wld, ScreenBuffer };
+export { viewport, wld };
