@@ -25,7 +25,7 @@
 	SOFTWARE.
 */
 
-
+/*
 // @ts-ignore
 import { default as T } from "terminal-kit";
 
@@ -204,7 +204,7 @@ function createBackground()
 		{ attr: { color: 'yellow' , bold: false } , transparencyChar: ' ' } ,
 		fs.readFileSync( __dirname + '/data/saturn.txt' )
 	) ;
-	//*/
+	//*//*
 	
 	sprites.planet = ScreenBuffer.loadSync( './data/saturn.sbuf' ) ;
 	
@@ -304,13 +304,13 @@ function createBackgroundNebula(nNebulas) {
 
 
 function createSpaceship()
-{
+{*/
 	/*
 	sprites.spaceship = ScreenBuffer.createFromChars(
 		{ attr: { color: 'cyan' , bold: true } , transparencyChar: '#' , transparencyType: ScreenBuffer.TRANSPARENCY } ,
 		fs.readFileSync( __dirname + '/data/spaceship1.txt' )
 	) ;
-	*/
+	*//*
 	
 	//sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
 	sprites.spaceship = ScreenBuffer.loadSync( './data/arrow.sbuf' ) ;
@@ -318,7 +318,7 @@ function createSpaceship()
 	sprites.spaceship.x = 3 ;
 	sprites.spaceship.y = Math.floor( viewport.height / 2 - sprites.spaceship.height / 2 ) ;
 }
-
+/*
 function createSpaceship1()
 {
 	/*
@@ -327,7 +327,7 @@ function createSpaceship1()
 		fs.readFileSync( __dirname + '/data/spaceship1.txt' )
 	) ;
 	*/
-	
+	/*
 	//sprites.spaceship = ScreenBuffer.loadSync( './data/spaceship1.sbuf' ) ;
 	sprites.spaceship1 = ScreenBuffer.loadSync( './data/enemy.sbuf' ) ;
 	
@@ -406,5 +406,4 @@ init(function () {
 	animate();
 });
 
-
-
+*/
