@@ -112,7 +112,7 @@ function detect_collisions(actors: actor[]): string[] {
 }
 
 
-export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10): actor {
+export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10, aff ?: any): actor {
   const proj: actor = {
     name: `🔫 ${name}`,
     location: pos,
@@ -123,6 +123,7 @@ export function make_projectile(pos: position, velocity: [number, number], name 
     history: {},
     send: send_func,
     update: update_func,
+    affichage:aff
   };
 
   const tick = (a: actor): actor => {

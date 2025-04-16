@@ -29,7 +29,7 @@ function make_actor(p: position, name: string, aff?: any): actor {
 }
 //function add_to_mailbox(a: actor, msg: message): actor;
 
-function generate_wall(p: position) {
+function generate_wall(p: position, aff?: any) {
     const wall: actor = {
         name: "wall",
         location: p,
@@ -40,12 +40,13 @@ function generate_wall(p: position) {
         send: send_func,
         health: -1,
         update: update_func,
+        affichage: aff
     };
     return wall;
 }
 
 
-function generate_enemy(p: position) {
+function generate_enemy(p: position, aff?: any) {
     const enemy: actor = {
         name: "enemy",
         location: p,
@@ -56,6 +57,7 @@ function generate_enemy(p: position) {
         send: send_func,
         health: 10,
         update: update_func,
+        affichage: aff
     };
     return enemy;
 }
