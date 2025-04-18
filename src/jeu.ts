@@ -1,8 +1,8 @@
-const term = require('terminal-kit').terminal;
+/*const term = require('terminal-kit').terminal;
 
 
 
-/*term.green('Choisis une option :\n');
+term.green('Choisis une option :\n');
 term.singleColumnMenu(
     ['Option 1', 'Option 2', 'Option 3', 'Quitter','khtek'],
   function(error, response) {
@@ -13,7 +13,7 @@ term.singleColumnMenu(
     }
   }
 );
-*/
+
 
 
 term.clear();
@@ -22,3 +22,4 @@ term.green('Zone principale');
 
 term.moveTo(46, 46);
 term.bgBlack.green('Fenêtre flottante');
+*/

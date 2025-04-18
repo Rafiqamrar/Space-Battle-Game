@@ -29,7 +29,7 @@ function make_actor(p: position, name: string, aff?: any): actor {
 }
 //function add_to_mailbox(a: actor, msg: message): actor;
 
-function generate_wall(p: position, aff?: any) {
+function generate_wall(p: position, aff?: any):actor {
     const wall: actor = {
         name: "wall",
         location: p,
@@ -46,7 +46,7 @@ function generate_wall(p: position, aff?: any) {
 }
 
 
-function generate_enemy(p: position, aff?: any) {
+function generate_enemy(p: position, aff?: any):actor {
     const enemy: actor = {
         name: "enemy",
         location: p,
@@ -68,7 +68,7 @@ function update_actor_position(a: actor, p: position): actor {
     new_actor.location = p;
     return new_actor;
 }
-
+/*
 function updateActor(actor: actor) {
     /////On doit ajouter la logique de l'update
     if (actor.health > 0) {
@@ -81,7 +81,7 @@ function updateActor(actor: actor) {
 
     }
 }
-
+*/
 function checkPickupConditions(a: actor): actor {
     if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
         return pickup(a, 30);
@@ -95,6 +95,6 @@ function checkPickupConditions(a: actor): actor {
 
 
 
-export { make_actor, update_actor_position, updateActor, checkPickupConditions, generate_enemy };
+export { make_actor, update_actor_position, checkPickupConditions, generate_enemy };
 
 

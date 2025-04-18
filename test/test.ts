@@ -1,6 +1,6 @@
 
 import { add_actor } from "../src/actor_action" ;
-import { make_actor } from "../src/actor_funcs";
+import { checkPickupConditions, make_actor } from "../src/actor_funcs";
 import { world, actor, position } from "../src/struct";
 import { visualize } from "../src/visualisation";
 import { position_add } from "../src/pos_functions";
@@ -75,6 +75,56 @@ test('actor health decreases after collision', () => {
     // Vérifie que la santé a été réduite
     expect(damagedActor.health).toBe(70);  // La santé initiale était 100, donc 100 - 30 = 70
   });
+
+
+
+  test('pickup condition based on position and health', () => {
+    // Test 1: Acteur avec position (7, 4) et santé 100 (devrait ramasser 30 points de vie)
+    const actor1: actor = {
+        name: "actor1",
+        location: { x: 7, y: 4 }, // Position qui satisfait la condition (x % 7 === 0 && y % 4 === 0)
+        mailbox: [],
+        actions: {},
+        clock: 0,
+        history: {},
+        send: () => {},
+        health: 100,
+        update: (a) => a,
+        affichage: null
+    };
+    const updatedActor1 = checkPickupConditions(actor1);
+    expect(updatedActor1.health).toBe(130); // Devrait être 130 (100 + 30)
+    const actor2: actor = {
+        name: "actor2",
+        location: { x: 3, y: 4 }, 
+        mailbox: [],
+        actions: {},
+        clock: 0,
+        history: {},
+        send: () => {},
+        health: 4,
+        update: (a) => a,
+        affichage: null
+    };
+    const updatedActor2 = checkPickupConditions(actor2);
+    expect(updatedActor2.health).toBe(14); // Devrait être 14 (4 + 10)
+    const actor3: actor = {
+        name: "actor3",
+        location: { x: 1, y: 1 },
+        mailbox: [],
+        actions: {},
+        clock: 0,
+        history: {},
+        send: () => {},
+        health: 6,
+        update: (a) => a,
+        affichage: null
+    };
+    const updatedActor3 = checkPickupConditions(actor3);
+    expect(updatedActor3.health).toBe(6); // La santé reste la même
+});
+
+
 
 
   const world1: world = {
