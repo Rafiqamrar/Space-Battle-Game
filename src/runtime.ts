@@ -146,6 +146,6 @@ function initRuntime(): world {
     return world;
 }
 
-// runtime(initRuntime(), 9); //décommenter pour exécuter
+//runtime(initRuntime(), 9); //décommenter pour exécuter
 
 export { runtime, initRuntime, world };

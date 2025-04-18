@@ -31,6 +31,7 @@ import { default as T } from "terminal-kit";
 
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
+
 //console.log(T)
 //console.log(T.terminal)
 
@@ -210,63 +211,63 @@ function inputs(key: string) {
 const shoot2 = (act: actor): actor => {
 	const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
 	const projectile = make_actor(
-	  { x: act.location.x + 2, y: act.location.y },
-	  "projectile_" + Date.now(),
-	  projectileAffichage
-  
+		{ x: act.location.x + 2, y: act.location.y },
+		"projectile_" + Date.now(),
+		projectileAffichage
+
 	);
 	const LIFETIME = 40;
 	projectile.actions = {
-	  move,
-	  /*update: (self) => {
-		  return self.send(self, { key: "move", params: [1, 0] }), self;
-		  }*/
-	  update: (self) => {
-		const updated = move(self, 1, 0); // avance vers la droite
-		const nextClock = updated.clock + 1;
-  
-		// Auto-destruction si temps écoulé
-		if (nextClock >= LIFETIME) {
-		  return { ...updated, clock: nextClock, health: -1 };
+		move,
+		/*update: (self) => {
+			return self.send(self, { key: "move", params: [1, 0] }), self;
+			}*/
+		update: (self) => {
+			const updated = move(self, 1, 0); // avance vers la droite
+			const nextClock = updated.clock + 1;
+
+			// Auto-destruction si temps écoulé
+			if (nextClock >= LIFETIME) {
+				return { ...updated, clock: nextClock, health: -1 };
+			}
+
+			return { ...updated, clock: nextClock };
 		}
-  
-		return { ...updated, clock: nextClock };
-	  }
-  
+
 	};
 	return projectile;
-  };
-  
-  
-  const shoot3 = (act: actor): actor => {
+};
+
+
+const shoot3 = (act: actor): actor => {
 	const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
 	const projectile = make_actor(
-	  { x: act.location.x -2, y: act.location.y },
-	  "projectile_" + Date.now(),
-	  projectileAffichage
-  
+		{ x: act.location.x - 2, y: act.location.y },
+		"projectile_" + Date.now(),
+		projectileAffichage
+
 	);
 	const LIFETIME = 40;
 	projectile.actions = {
-	  move,
-	  /*update: (self) => {
-		  return self.send(self, { key: "move", params: [1, 0] }), self;
-		  }*/
-	  update: (self) => {
-		const updated = move(self, -1, 0); // avance vers la droite
-		const nextClock = updated.clock + 1;
-  
-		// Auto-destruction si temps écoulé
-		if (nextClock >= LIFETIME) {
-		  return { ...updated, clock: nextClock, health: -1 };
+		move,
+		/*update: (self) => {
+			return self.send(self, { key: "move", params: [1, 0] }), self;
+			}*/
+		update: (self) => {
+			const updated = move(self, -1, 0); // avance vers la droite
+			const nextClock = updated.clock + 1;
+
+			// Auto-destruction si temps écoulé
+			if (nextClock >= LIFETIME) {
+				return { ...updated, clock: nextClock, health: -1 };
+			}
+
+			return { ...updated, clock: nextClock };
 		}
-  
-		return { ...updated, clock: nextClock };
-	  }
-  
+
 	};
 	return projectile;
-  };
+};
 
 type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
 
@@ -302,12 +303,16 @@ function nextPosition() {
 
 function nextPosition2() {
 	wld.actors.forEach(actor => {
-		if (actor.name=="projectile")
-			actor.location.x++;
+		//if (actor.name=="projectile")
+		//actor.location.x++;
 		//si la projectile sort de l'écran, on le supprime
 		if (actor.location.x > viewport.width || actor.location.x < 0 || actor.location.y > viewport.height || actor.location.y < 0) {
-			actor.health = -1;
-		} 
+			if (actor.name === "projectile") {
+				actor.health = -1;
+			}
+			actor.location.x = actor.location.x % viewport.width;
+			actor.location.y = actor.location.y % viewport.height;
+		}
 	});
 }
 
@@ -342,14 +347,14 @@ let animationCounter = 0;
 
 function animate() {
 	draw();
-	
-	wld.actors[1].send(wld.actors[1], { key: "move", params: [0,1] });
-	
+
+	wld.actors[1].send(wld.actors[1], { key: "move", params: [0, 1] });
+
 	if (animationCounter % 10 === 0) {
 		wld.actors.push(shoot3(wld.actors[1]));
 	}
-	
-	const message1 = { key: "move", params: [1,0] };
+
+	const message1 = { key: "move", params: [1, 0] };
 	checkCollisions(wld);
 	wld.actors = wld.actors.filter(actor => actor.health > 0);
 	wld.actors = wld.actors.filter(actor => actor.clock < 147);
@@ -357,7 +362,7 @@ function animate() {
 	nextPosition();
 	nextPosition2();
 	setTimeout(animate, 50);
-	
+
 	animationCounter++;
 }
 
