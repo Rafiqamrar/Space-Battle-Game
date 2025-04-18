@@ -255,15 +255,15 @@ function draw() {
 }
 
 function animate() {
-	draw();
-	const message1 = { key: "move", params: [1, 0] };
-	checkCollisions(wld);
-	wld.actors = wld.actors.filter(actor => actor.health > 0);
-	//wld.actors = wld.actors.filter(actor => actor.clock < 147);
-	wld.actors = wld.actors.map(actor => actor.update(actor));
-	nextPosition();
-	// nextPosition2()
-	setTimeout(animate, 50);
+    draw();
+    const message1 = { key: "move", params: [1,0] };
+    checkCollisions(wld);
+    wld.actors = wld.actors.filter(actor => actor.health > 0);
+    wld.actors = wld.actors.filter(actor => actor.clock < 147);
+    wld.actors = wld.actors.map(actor => actor.update(actor));
+    nextPosition();
+   // nextPosition2()
+    setTimeout(animate, 50);
 }
 
 generateActorSbuf();
