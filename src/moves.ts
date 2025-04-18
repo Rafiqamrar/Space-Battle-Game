@@ -112,7 +112,7 @@ function detect_collisions(actors: actor[]): string[] {
 }
 
 
-export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10, aff ?: any): actor {
+export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10, aff?: any): actor {
   const proj: actor = {
     name: `🔫 ${name}`,
     location: pos,
@@ -123,7 +123,7 @@ export function make_projectile(pos: position, velocity: [number, number], name 
     history: {},
     send: send_func,
     update: update_func,
-    affichage:aff
+    affichage: aff
   };
 
   const tick = (a: actor): actor => {
@@ -147,67 +147,6 @@ const shoot = (a: actor, vx: number, vy: number): actor => {
   return a;
 };
 
-const shoot2 = (act: actor): actor => {
-  const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
-  const projectile = make_actor(
-    { x: act.location.x + 2, y: act.location.y },
-    "projectile_" + Date.now(),
-    projectileAffichage
-
-  );
-  const LIFETIME = 40;
-  projectile.actions = {
-    move,
-    /*update: (self) => {
-        return self.send(self, { key: "move", params: [1, 0] }), self;
-        }*/
-    update: (self) => {
-      const updated = move(self, 1, 0); // avance vers la droite
-      const nextClock = updated.clock + 1;
-
-      // Auto-destruction si temps écoulé
-      if (nextClock >= LIFETIME) {
-        return { ...updated, clock: nextClock, health: -1 };
-      }
-
-      return { ...updated, clock: nextClock };
-    }
-
-  };
-  return projectile;
-};
-
-
-const shoot3 = (act: actor): actor => {
-  const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
-  const projectile = make_actor(
-    { x: act.location.x -2, y: act.location.y },
-    "projectile_" + Date.now(),
-    projectileAffichage
-
-  );
-  const LIFETIME = 40;
-  projectile.actions = {
-    move,
-    /*update: (self) => {
-        return self.send(self, { key: "move", params: [1, 0] }), self;
-        }*/
-    update: (self) => {
-      const updated = move(self, -1, 0); // avance vers la droite
-      const nextClock = updated.clock + 1;
-
-      // Auto-destruction si temps écoulé
-      if (nextClock >= LIFETIME) {
-        return { ...updated, clock: nextClock, health: -1 };
-      }
-
-      return { ...updated, clock: nextClock };
-    }
-
-  };
-  return projectile;
-};
-
 function pickup(a: actor, amount: number): actor {
   const newHealth = Math.min(200, a.health + amount);
   return { ...a, health: newHealth };
@@ -215,6 +154,6 @@ function pickup(a: actor, amount: number): actor {
 
 
 
-export { move, collide, update_func, send_func, detect_collisions, shoot, pickup, shoot2 , shoot3};
+export { move, collide, update_func, send_func, detect_collisions, shoot, pickup };
 
 

@@ -39,7 +39,7 @@ import { checkCollisions } from "./temp.js";
 import * as fs from "fs";
 import { make_actor } from "./actor_funcs.js";
 import { initRuntime } from "./runtime.js";
-import { shoot2 , shoot3 } from "./moves.js";
+import { move } from "./moves.js";
 export const ScreenBuffer = T.ScreenBuffer;
 let term: any;
 
@@ -206,6 +206,67 @@ function inputs(key: string) {
 		case 'CTRL_C': terminate(); break;
 	}
 }
+
+const shoot2 = (act: actor): actor => {
+	const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
+	const projectile = make_actor(
+	  { x: act.location.x + 2, y: act.location.y },
+	  "projectile_" + Date.now(),
+	  projectileAffichage
+  
+	);
+	const LIFETIME = 40;
+	projectile.actions = {
+	  move,
+	  /*update: (self) => {
+		  return self.send(self, { key: "move", params: [1, 0] }), self;
+		  }*/
+	  update: (self) => {
+		const updated = move(self, 1, 0); // avance vers la droite
+		const nextClock = updated.clock + 1;
+  
+		// Auto-destruction si temps écoulé
+		if (nextClock >= LIFETIME) {
+		  return { ...updated, clock: nextClock, health: -1 };
+		}
+  
+		return { ...updated, clock: nextClock };
+	  }
+  
+	};
+	return projectile;
+  };
+  
+  
+  const shoot3 = (act: actor): actor => {
+	const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
+	const projectile = make_actor(
+	  { x: act.location.x -2, y: act.location.y },
+	  "projectile_" + Date.now(),
+	  projectileAffichage
+  
+	);
+	const LIFETIME = 40;
+	projectile.actions = {
+	  move,
+	  /*update: (self) => {
+		  return self.send(self, { key: "move", params: [1, 0] }), self;
+		  }*/
+	  update: (self) => {
+		const updated = move(self, -1, 0); // avance vers la droite
+		const nextClock = updated.clock + 1;
+  
+		// Auto-destruction si temps écoulé
+		if (nextClock >= LIFETIME) {
+		  return { ...updated, clock: nextClock, health: -1 };
+		}
+  
+		return { ...updated, clock: nextClock };
+	  }
+  
+	};
+	return projectile;
+  };
 
 type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
 

@@ -1,6 +1,6 @@
 import { actor, position, message } from "./struct.js";
 import { position_add } from "./pos_functions.js";
-import { move, update_func, collide, send_func, shoot, pickup, shoot2 } from "./moves.js";
+import { move, update_func, collide, send_func, shoot, pickup } from "./moves.js";
 
 
 
@@ -12,7 +12,7 @@ function make_actor(p: position, name: string, aff?: any): actor {
         name: `${name}`,
         location: p,
         mailbox: [],
-        actions: { move, collide, shoot, shoot2 },
+        actions: { move, collide, shoot },
         /*send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);
