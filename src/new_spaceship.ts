@@ -39,7 +39,7 @@ import { checkCollisions } from "./temp.js";
 import * as fs from "fs";
 import { make_actor } from "./actor_funcs.js";
 import { initRuntime } from "./runtime.js";
-import { shoot2 } from "./moves.js";
+import { shoot2 , shoot3 } from "./moves.js";
 export const ScreenBuffer = T.ScreenBuffer;
 let term: any;
 
@@ -224,6 +224,10 @@ function nextPosition2() {
 	wld.actors.forEach(actor => {
 		if (actor.name === 'projectile')
 			actor.location.x++;
+		//si la projectile sort de l'écran, on le supprime
+		if (actor.location.x > viewport.width || actor.location.x < 0 || actor.location.y > viewport.height || actor.location.y < 0) {
+			actor.health = -1;
+		}
 	});
 }
 
@@ -254,16 +258,27 @@ function draw() {
 
 }
 
+let animationCounter = 0;
+
 function animate() {
-    draw();
-    const message1 = { key: "move", params: [1,0] };
-    checkCollisions(wld);
-    wld.actors = wld.actors.filter(actor => actor.health > 0);
-    wld.actors = wld.actors.filter(actor => actor.clock < 147);
-    wld.actors = wld.actors.map(actor => actor.update(actor));
-    nextPosition();
+	draw();
+	
+	wld.actors[1].send(wld.actors[1], { key: "move", params: [0,1] });
+	
+	if (animationCounter % 10 === 0) {
+		wld.actors.push(shoot3(wld.actors[1]));
+	}
+	
+	const message1 = { key: "move", params: [1,0] };
+	checkCollisions(wld);
+	wld.actors = wld.actors.filter(actor => actor.health > 0);
+	wld.actors = wld.actors.filter(actor => actor.clock < 147);
+	wld.actors = wld.actors.map(actor => actor.update(actor));
+	nextPosition();
    // nextPosition2()
-    setTimeout(animate, 50);
+	setTimeout(animate, 50);
+	
+	animationCounter++;
 }
 
 generateActorSbuf();
