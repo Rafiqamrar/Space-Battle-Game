@@ -163,6 +163,6 @@ export function make_projectile(pos: position, velocity: [number, number], name 
 
 
 
-export { move, collide, update_func, send_func, detect_collisions, pickup, position_add };
+export { move, collide, update_func, send_func, detect_collisions, pickup,checkPickupConditions, position_add };
 
 
