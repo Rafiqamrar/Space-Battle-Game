@@ -302,12 +302,12 @@ function nextPosition() {
 
 function nextPosition2() {
 	wld.actors.forEach(actor => {
-		if (actor.name.startsWith("projectile_"))
+		if (actor.name=="projectile")
 			actor.location.x++;
 		//si la projectile sort de l'écran, on le supprime
 		if (actor.location.x > viewport.width || actor.location.x < 0 || actor.location.y > viewport.height || actor.location.y < 0) {
 			actor.health = -1;
-		} //makhdamach
+		} 
 	});
 }
 
