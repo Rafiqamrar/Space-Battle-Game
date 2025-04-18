@@ -1,16 +1,37 @@
-import { checkPickupConditions, make_actor } from "./actor_funcs.js";
-import { position_add } from "./pos_functions.js";
+// import { checkPickupConditions, make_actor } from "./actor_funcs.js";
+// import { position_add } from "./pos_functions.js";
 import { actor, message, position } from "./struct.js";
-import { runtime_spawn, world } from "./runtime.js";
-import { ScreenBuffer } from "./new_spaceship.js";
+// import { runtime_spawn, world } from "./runtime.js";
+// import { ScreenBuffer } from "./new_spaceship.js";
 
+
+
+function position_add(a:position, dx:number, dy:number):position{
+  const pos:position = {
+      x: (a.x+dx),
+      y: (a.y+dy)};
+  return pos;
+}
 
 const move = (act: actor, dx: number, dy: number): actor => ({
   ...act,
   location: position_add(act.location, dx, dy)
 });
 
+function pickup(a: actor, amount: number): actor {
+  const newHealth = Math.min(200, a.health + amount);
+  return { ...a, health: newHealth };
+}
 
+function checkPickupConditions(a: actor): actor {
+  if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
+      return pickup(a, 30);
+  }
+  if (a.health <= 5) {
+      return pickup(a, 10);
+  }
+  return a;
+}
 
 const collide = (actor: actor, damage: number) => {
   const newAct: actor = actor;
@@ -106,6 +127,10 @@ function detect_collisions(actors: actor[]): string[] {
     } else {
       positions[key] = actor.name;
     }
+    function pickup(a: actor, amount: number): actor {
+      const newHealth = Math.min(200, a.health + amount);
+      return { ...a, health: newHealth };
+    }
   });
 
   return Array.from(collided); // on retourne la liste des acteurs en collision
@@ -136,24 +161,8 @@ export function make_projectile(pos: position, velocity: [number, number], name 
   return proj;
 }
 
-const shoot = (a: actor, vx: number, vy: number): actor => {
-  const currentClock = a.clock ?? 0;
-  console.log(currentClock % 5);
-  if (currentClock % 5 === 0) {
-    const bullet = make_projectile(position_add(a.location, 1, 0), [vx, vy], a.name + "_shot");
-    runtime_spawn(bullet);
-  }
-
-  return a;
-};
-
-function pickup(a: actor, amount: number): actor {
-  const newHealth = Math.min(200, a.health + amount);
-  return { ...a, health: newHealth };
-}
 
 
-
-export { move, collide, update_func, send_func, detect_collisions, shoot, pickup };
+export { move, collide, update_func, send_func, detect_collisions, pickup, position_add };
 
 

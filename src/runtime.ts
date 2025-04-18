@@ -1,6 +1,6 @@
 import { world, actor, position } from "./struct.js";
 import { make_actor, generate_enemy, } from "./actor_funcs.js";
-import { position_add } from "./pos_functions.js";
+import { position_add, make_projectile} from "./moves.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
 import {  ScreenBuffer } from "./new_spaceship.js";
@@ -15,6 +15,17 @@ export function runtime_spawn(a: actor) {
     new_actors_buffer.push(a);
 }
 
+
+const shoot = (a: actor, vx: number, vy: number): actor => {
+    const currentClock = a.clock ?? 0;
+    console.log(currentClock % 5);
+    if (currentClock % 5 === 0) {
+      const bullet = make_projectile(position_add(a.location, 1, 0), [vx, vy], a.name + "_shot");
+      runtime_spawn(bullet);
+    }
+  
+    return a;
+  };
 
 // //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
 function simulateTick(world: world) {

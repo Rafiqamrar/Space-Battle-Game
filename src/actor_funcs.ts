@@ -1,6 +1,6 @@
 import { actor, position, message } from "./struct.js";
-import { position_add } from "./pos_functions.js";
-import { move, update_func, collide, send_func, shoot, pickup } from "./moves.js";
+// import { position_add } from "./pos_functions.js";
+import { move, update_func, collide, send_func, pickup } from "./moves.js";
 
 
 
@@ -12,7 +12,7 @@ function make_actor(p: position, name: string, aff?: any): actor {
         name: `${name}`,
         location: p,
         mailbox: [],
-        actions: { move, collide, shoot },
+        actions: { move, collide },
         /*send: function (target: actor, msg: message) {
             if (this.actions[msg.key]) {
                this.actions[msg.key](this, ...msg.params);
@@ -51,7 +51,7 @@ function generate_enemy(p: position, aff?: any):actor {
         name: "enemy",
         location: p,
         mailbox: [],
-        actions: { shoot, collide },
+        actions: { collide },
         clock: 0,
         history: {},
         send: send_func,
@@ -82,19 +82,10 @@ function updateActor(actor: actor) {
     }
 }
 */
-function checkPickupConditions(a: actor): actor {
-    if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
-        return pickup(a, 30);
-    }
-    if (a.health <= 5) {
-        return pickup(a, 10);
-    }
-    return a;
-}
 
 
 
 
-export { make_actor, update_actor_position, checkPickupConditions, generate_enemy };
+export { make_actor, update_actor_position, generate_enemy };
 
 
