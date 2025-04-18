@@ -47,8 +47,6 @@ let term: any;
 let viewport: any;
 const sprites: Record<string, any> = {};
 
-const wld: world = initRuntime();
-
 
 function fill_sprites(sprites: Record<string, any>, wld: world) {
 	wld.actors.forEach(actor => {
@@ -69,6 +67,27 @@ function generateActorSbuf() {
 
 	if (fs.existsSync(targetPath)) {
 		console.log('Fichier actor.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+
+	const arrowBuffer = ScreenBuffer.createFromChars({
+		attr: { color: 'red', bold: true },
+		transparencyChar: ' ',
+		transparencyType: ScreenBuffer.TRANSPARENCY
+	}, content);
+
+	arrowBuffer.saveSync(targetPath);
+	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+}
+
+function generateEnemySbuf() {
+	const sourcePath = './data/enemy.txt';
+	const targetPath = './data/enemy.sbuf';
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier enemy.sbuf déjà généré.');
 		return;
 	}
 
@@ -222,12 +241,12 @@ function nextPosition() {
 
 function nextPosition2() {
 	wld.actors.forEach(actor => {
-		if (actor.name === 'projectile')
+		if (actor.name.startsWith("projectile_"))
 			actor.location.x++;
 		//si la projectile sort de l'écran, on le supprime
 		if (actor.location.x > viewport.width || actor.location.x < 0 || actor.location.y > viewport.height || actor.location.y < 0) {
 			actor.health = -1;
-		}
+		} //makhdamach
 	});
 }
 
@@ -275,7 +294,7 @@ function animate() {
 	wld.actors = wld.actors.filter(actor => actor.clock < 147);
 	wld.actors = wld.actors.map(actor => actor.update(actor));
 	nextPosition();
-   // nextPosition2()
+	nextPosition2();
 	setTimeout(animate, 50);
 	
 	animationCounter++;
@@ -283,6 +302,14 @@ function animate() {
 
 generateActorSbuf();
 generateArrowSbuf();
+generateEnemySbuf();
+
+const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
+
+const wld: world = initRuntime();
+wld.actors.forEach(actor => {
+	actor.affichage = acteurAffichage;
+});
 
 init(() => {
 	animate();

@@ -121,16 +121,15 @@ function initRuntime(): world {
             world.actors = world.actors.map(actor => actor.update(actor));
         }
     };
-    const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 
     const pos3: position = { x: 1, y: 11 };
-    const actor3: actor = make_actor(pos3, "adam chle7",acteurAffichage);
+    const actor3: actor = make_actor(pos3, "adam chle7");
 
-    const pos4: position = { x: 12, y: 11 };
-    const actor4: actor = make_actor(pos4, "salah",acteurAffichage);
+    const pos4: position = { x: 120, y: 11 };
+    const actor4: actor = make_actor(pos4, "salah");
 
     const pos5: position = { x: 150, y: 11 };
-    const actor5: actor = make_actor(pos5, "rafiq",acteurAffichage);
+    const actor5: actor = make_actor(pos5, "rafiq");
 
     world.actors.push(actor3, actor4, actor5);
     return world;
