@@ -3,6 +3,8 @@ import { make_actor, generate_enemy, } from "./actor_funcs.js";
 import { position_add } from "./pos_functions.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
+import {  ScreenBuffer } from "./new_spaceship.js";
+
 
 //C’est un **buffer temporaire** (file d’attente) dans lequel on stocke **les nouveaux acteurs** à ajouter **pendant** un `tick`.
 const new_actors_buffer: actor[] = [];
@@ -117,15 +119,16 @@ function initRuntime(): world {
             world.actors = world.actors.map(actor => actor.update(actor));
         }
     };
+    const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 
     const pos3: position = { x: 1, y: 11 };
-    const actor3: actor = make_actor(pos3, "adam chle7");
+    const actor3: actor = make_actor(pos3, "adam chle7",acteurAffichage);
 
     const pos4: position = { x: 12, y: 11 };
-    const actor4: actor = make_actor(pos4, "salah");
+    const actor4: actor = make_actor(pos4, "salah",acteurAffichage);
 
     const pos5: position = { x: 150, y: 11 };
-    const actor5: actor = make_actor(pos5, "rafiq");
+    const actor5: actor = make_actor(pos5, "rafiq",acteurAffichage);
 
     world.actors.push(actor3, actor4, actor5);
     return world;
@@ -133,4 +136,4 @@ function initRuntime(): world {
 
 // runtime(initRuntime(), 9); //décommenter pour exécuter
 
-export { runtime, initRuntime };
+export { runtime, initRuntime, world };
