@@ -86,6 +86,6 @@ function updateActor(actor: actor) {
 
 
 
-export { make_actor, update_actor_position, generate_enemy };
+export { make_actor, update_actor_position, generate_enemy , generate_wall};
 
 
