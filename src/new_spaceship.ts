@@ -73,14 +73,14 @@ function generateActorSbuf() {
 
 	const content = fs.readFileSync(sourcePath, 'utf8');
 
-	const arrowBuffer = ScreenBuffer.createFromChars({
+	const actorBuffer = ScreenBuffer.createFromChars({
 		attr: { color: 'red', bold: true },
 		transparencyChar: ' ',
 		transparencyType: ScreenBuffer.TRANSPARENCY
 	}, content);
 
-	arrowBuffer.saveSync(targetPath);
-	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+	actorBuffer.saveSync(targetPath);
+	console.log('✔ actor.sbuf généré avec succès à partir de actor.txt.');
 }
 
 function generateEnemySbuf() {
@@ -94,14 +94,14 @@ function generateEnemySbuf() {
 
 	const content = fs.readFileSync(sourcePath, 'utf8');
 
-	const arrowBuffer = ScreenBuffer.createFromChars({
+	const enemyBuffer = ScreenBuffer.createFromChars({
 		attr: { color: 'red', bold: true },
 		transparencyChar: ' ',
 		transparencyType: ScreenBuffer.TRANSPARENCY
 	}, content);
 
-	arrowBuffer.saveSync(targetPath);
-	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
+	enemyBuffer.saveSync(targetPath);
+	console.log('✔ enemy.sbuf généré avec succès à partir de enemy.txt.');
 }
 
 function generateArrowSbuf() {
@@ -138,7 +138,7 @@ function init(callback: () => void) {
 		});
 
 		createBackground();
-		createMainActor();
+		//createMainActor();
 
 		term.moveTo.eraseLine.bgWhite.green(1, 1, 'Arrow keys: move the ship - Q/Ctrl-C: Quit\n');
 		term.hideCursor();
@@ -191,11 +191,6 @@ function createBackgroundTrails(nTrails: number) {
 	}
 }
 
-function createMainActor() {
-	sprites.main = ScreenBuffer.loadSync('./data/arrow.sbuf');
-	sprites.main.x = 5;
-	sprites.main.y = Math.floor(viewport.height / 2 - sprites.main.height / 2);
-}
 
 function inputs(key: string) {
 	switch (key) {
@@ -274,20 +269,20 @@ type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
 function inputs2(key: InputKey) {
 	switch (key) {
 		case 'UP':
-			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, -2] });
+			wld.actors[0].send(wld.actors[3], { key: "move", params: [0, -2] });
 			break;
 		case 'DOWN':
-			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, 2] });
+			wld.actors[0].send(wld.actors[3], { key: "move", params: [0, 2] });
 			break;
 		case 'RIGHT':
-			wld.actors[0].send(wld.actors[0], { key: "move", params: [1, 0] });
+			wld.actors[0].send(wld.actors[3], { key: "move", params: [1, 0] });
 			break;
 		case 'LEFT':
-			wld.actors[0].send(wld.actors[0], { key: "move", params: [-1, 0] });
+			wld.actors[0].send(wld.actors[3], { key: "move", params: [-1, 0] });
 			break;
 		case 'v':
 			//	wld.actors[0].send(wld.actors[0], { key: "shoot2", params: [] });
-			wld.actors.push(shoot2(wld.actors[0]));
+			wld.actors.push(shoot2(wld.actors[3]));
 			break;
 		case 'q':
 		case 'CTRL_C':
@@ -334,7 +329,7 @@ function draw() {
 		}
 	});
 
-	sprites.main.draw({ dst: viewport, blending: true, wrap: 'both' });
+	// sprites.main.draw({ dst: viewport, blending: true, wrap: 'both' });
 	const stats = viewport.draw({ delta: true });
 
 	term.moveTo.eraseLine.bgWhite.green(1, 1,
@@ -344,6 +339,8 @@ function draw() {
 }
 
 let animationCounter = 0;
+
+
 
 function animate() {
 	draw();
@@ -376,6 +373,17 @@ const wld: world = initRuntime();
 wld.actors.forEach(actor => {
 	actor.affichage = acteurAffichage;
 });
+
+
+
+const playerAffichage = ScreenBuffer.loadSync('./data/arrow.sbuf');
+
+// const pos0: position = { x: 5, y: Math.floor(viewport.height / 2 - playerAffichage.height / 2) };
+const pos0: position = { x: 5, y: 15 };
+const actor0: actor = make_actor(pos0, "PLAYER");
+actor0.affichage = playerAffichage;
+wld.actors.push(actor0);
+
 
 init(() => {
 	animate();
