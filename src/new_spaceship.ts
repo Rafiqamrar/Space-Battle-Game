@@ -29,14 +29,14 @@
 // @ts-ignore
 import { default as T } from "terminal-kit";
 
-import { world, actor, position, message} from "./struct.js";
-import { checkCollisions} from "./temp.js";
+import { world, actor, position, message } from "./struct.js";
+import { checkCollisions } from "./temp.js";
 //console.log(T)
 //console.log(T.terminal)
 
 
 
-import fs from "fs";
+import * as fs from "fs";
 import { make_actor } from "./actor_funcs.js";
 import { initRuntime } from "./runtime.js";
 import { shoot2 } from "./moves.js";
@@ -51,14 +51,14 @@ const wld: world = initRuntime();
 
 
 function fill_sprites(sprites: Record<string, any>, wld: world) {
-    wld.actors.forEach(actor => {
-	if (actor.name.startsWith("projectile_"))
-	    sprites[actor.name] = ScreenBuffer.loadSync('./data/enemy.sbuf');
-	else
-	    sprites[actor.name] = ScreenBuffer.loadSync('./data/actor.sbuf');
-	sprites[actor.name].x = actor.location.x;
-	sprites[actor.name].y = actor.location.y;
-    });
+	wld.actors.forEach(actor => {
+		if (actor.name.startsWith("projectile_"))
+			sprites[actor.name] = ScreenBuffer.loadSync('./data/enemy.sbuf');
+		else
+			sprites[actor.name] = ScreenBuffer.loadSync('./data/actor.sbuf');
+		sprites[actor.name].x = actor.location.x;
+		sprites[actor.name].y = actor.location.y;
+	});
 
 }
 
@@ -188,29 +188,31 @@ function inputs(key: string) {
 	}
 }
 
-function inputs2(key) {
-    switch (key) {
-    case 'UP':
-	wld.actors[0].send(wld.actors[0],{ key: "move", params: [0,-2] });
-	break;
-    case 'DOWN':
-	wld.actors[0].send(wld.actors[0], { key: "move", params: [0,2] });
-	break;
-    case 'RIGHT':
-	wld.actors[0].send(wld.actors[0], { key: "move", params: [1,0] });
-	break;
-    case 'LEFT':
-	wld.actors[0].send(wld.actors[0], { key: "move", params: [-1,0] });
-	break;
-    case 'v':
-	//	wld.actors[0].send(wld.actors[0], { key: "shoot2", params: [] });
-	wld.actors.push(shoot2(wld.actors[0]));
-	break;
-    case 'q':
-    case 'CTRL_C':
-	terminate();
-	break;
-    }
+type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
+
+function inputs2(key: InputKey) {
+	switch (key) {
+		case 'UP':
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, -2] });
+			break;
+		case 'DOWN':
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, 2] });
+			break;
+		case 'RIGHT':
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [1, 0] });
+			break;
+		case 'LEFT':
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [-1, 0] });
+			break;
+		case 'v':
+			//	wld.actors[0].send(wld.actors[0], { key: "shoot2", params: [] });
+			wld.actors.push(shoot2(wld.actors[0]));
+			break;
+		case 'q':
+		case 'CTRL_C':
+			terminate();
+			break;
+	}
 }
 
 
@@ -219,37 +221,37 @@ function nextPosition() {
 }
 
 function nextPosition2() {
-    wld.actors.forEach(actor => {
-	if (actor.name == 'projectile')
-	    actor.location.x++;
-    });
+	wld.actors.forEach(actor => {
+		if (actor.name === 'projectile')
+			actor.location.x++;
+	});
 }
 
 function draw() {
-    fill_sprites(sprites, wld);
-    sprites.background.draw({ dst: viewport, tile: true });
-    const comp = ScreenBuffer.loadSync('./data/enemy.sbuf');
-    
-    wld.actors.forEach(actor => {
-	if (!actor.affichage) return;
-	
-	actor.affichage.x = actor.location.x;
-	actor.affichage.y = actor.location.y;
-	
-	if (actor.affichage === comp) {
-	    actor.affichage.draw({ dst: viewport, blending: true });
-	} else {
-	    actor.affichage.draw({ dst: viewport, wrap: 'both' });
-	}
-    });
-    
-    sprites.main.draw({ dst: viewport, blending: true, wrap: 'both' });
-    const stats = viewport.draw({ delta: true });
-    
-    term.moveTo.eraseLine.bgWhite.green(1, 1,
-					'Arrow keys: move the ship - Q/Ctrl-C: Quit - Redraw stats: %d cells, %d moves, %d attrs, %d writes\n',
-					stats.cells, stats.moves, stats.attrs, stats.writes);
-    
+	fill_sprites(sprites, wld);
+	sprites.background.draw({ dst: viewport, tile: true });
+	const comp = ScreenBuffer.loadSync('./data/enemy.sbuf');
+
+	wld.actors.forEach(actor => {
+		if (!actor.affichage) return;
+
+		actor.affichage.x = actor.location.x;
+		actor.affichage.y = actor.location.y;
+
+		if (actor.affichage === comp) {
+			actor.affichage.draw({ dst: viewport, blending: true });
+		} else {
+			actor.affichage.draw({ dst: viewport, wrap: 'both' });
+		}
+	});
+
+	sprites.main.draw({ dst: viewport, blending: true, wrap: 'both' });
+	const stats = viewport.draw({ delta: true });
+
+	term.moveTo.eraseLine.bgWhite.green(1, 1,
+		'Arrow keys: move the ship - Q/Ctrl-C: Quit - Redraw stats: %d cells, %d moves, %d attrs, %d writes\n',
+		stats.cells, stats.moves, stats.attrs, stats.writes);
+
 }
 
 function animate() {
@@ -271,4 +273,4 @@ init(() => {
 	animate();
 });
 
-export {viewport, wld,  ScreenBuffer};
+export { viewport, wld };

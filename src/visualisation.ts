@@ -160,7 +160,7 @@ const wrd: world = {
 };
 
 // Acteurs
-wrd.actors.push(
+/*wrd.actors.push(
     {
         name: "DINA",
         location: { x: 2, y: 3 },
@@ -179,7 +179,7 @@ wrd.actors.push(
         health: 40,
         update: a => a,
     }
-);
+);*/
 
 // Boucle en temps réel
 setInterval(() => {
