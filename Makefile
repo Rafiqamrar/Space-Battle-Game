@@ -1,4 +1,4 @@
-all: build
+all: clean build
 
 build:
 	npx tsc -p tsconfig.json

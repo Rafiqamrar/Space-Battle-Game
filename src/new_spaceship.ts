@@ -269,20 +269,20 @@ type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
 function inputs2(key: InputKey) {
 	switch (key) {
 		case 'UP':
-			wld.actors[0].send(wld.actors[3], { key: "move", params: [0, -2] });
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, -2] });
 			break;
 		case 'DOWN':
-			wld.actors[0].send(wld.actors[3], { key: "move", params: [0, 2] });
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, 2] });
 			break;
 		case 'RIGHT':
-			wld.actors[0].send(wld.actors[3], { key: "move", params: [1, 0] });
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [1, 0] });
 			break;
 		case 'LEFT':
-			wld.actors[0].send(wld.actors[3], { key: "move", params: [-1, 0] });
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [-1, 0] });
 			break;
 		case 'v':
 			//	wld.actors[0].send(wld.actors[0], { key: "shoot2", params: [] });
-			wld.actors.push(shoot2(wld.actors[3]));
+			wld.actors.push(shoot2(wld.actors[0]));
 			break;
 		case 'q':
 		case 'CTRL_C':
@@ -302,7 +302,7 @@ function nextPosition2() {
 		//actor.location.x++;
 		//si la projectile sort de l'écran, on le supprime
 		if (actor.location.x > viewport.width || actor.location.x < 0 || actor.location.y > viewport.height || actor.location.y < 0) {
-			if (actor.name === "projectile") {
+			if ((actor.name === "projectile") || (actor.name.startsWith("projectile_"))) {
 				actor.health = -1;
 			}
 			actor.location.x = actor.location.x % viewport.width;
@@ -345,19 +345,25 @@ let animationCounter = 0;
 function animate() {
 	draw();
 
-	wld.actors[1].send(wld.actors[1], { key: "move", params: [0, 1] });
+	wld.actors[1].send(wld.actors[2], { key: "move", params: [0, 1] });
 
 	if (animationCounter % 10 === 0) {
-		wld.actors.push(shoot3(wld.actors[1]));
+		wld.actors.push(shoot3(wld.actors[2]));
 	}
 
 	const message1 = { key: "move", params: [1, 0] };
 	checkCollisions(wld);
+	if (wld.actors[0].health < 0) {
+		terminate();
+	}
 	wld.actors = wld.actors.filter(actor => actor.health > 0);
 	wld.actors = wld.actors.filter(actor => actor.clock < 147);
 	wld.actors = wld.actors.map(actor => actor.update(actor));
 	nextPosition();
 	nextPosition2();
+	if (wld.actors.length === 1) {
+		terminate();
+	}
 	setTimeout(animate, 50);
 
 	animationCounter++;
@@ -382,7 +388,7 @@ const playerAffichage = ScreenBuffer.loadSync('./data/arrow.sbuf');
 const pos0: position = { x: 5, y: 15 };
 const actor0: actor = make_actor(pos0, "PLAYER");
 actor0.affichage = playerAffichage;
-wld.actors.push(actor0);
+wld.actors.unshift(actor0); // à mettre dans la position 0 du tableau, et arreter le jeu des qu'il est mort
 
 
 init(() => {

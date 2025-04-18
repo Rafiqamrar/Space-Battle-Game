@@ -46,6 +46,7 @@ function update_func(act: actor): actor {
   let newActor: actor = { ...act, mailbox: [] };
   newActor.history = act.history;
   newActor.history[act.clock] = act.mailbox;
+  newActor.clock = act.clock + 1;
   // Process all messages in the mailbox
   act.mailbox.forEach(msg => {
     if (msg.key in act.actions) {
