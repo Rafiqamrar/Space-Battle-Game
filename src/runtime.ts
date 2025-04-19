@@ -148,4 +148,4 @@ function initRuntime(): world {
 
 //runtime(initRuntime(), 9); //décommenter pour exécuter
 
-export { runtime, initRuntime, world };
+export { runtime, initRuntime, world , shoot };
