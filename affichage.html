@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>World Viewer</title>
+  <style>
+    body {
+        background-color: #222;
+        color: white;
+        font-family: sans-serif;
+        text-align: center;
+    }
+
+    #game-container {
+        width: 600px;
+        height: 400px;
+        background-color: #333;
+        margin: 20px auto;
+        position: relative;
+        border: 2px solid white;
+    }
+    #world {
+    width: 100%;
+    height: 100%;
+    position: relative; /* nécessaire si ce n’est pas hérité */
+}
+
+    .actor {
+    width: 40px;
+    height: 40px;
+    background-color: red; /* Couleur pour visualiser les acteurs */
+    text-align: center;
+    line-height: 40px;
+    color: white;
+    font-weight: bold;
+    border: 1px solid black;
+    position: absolute; /* Important pour le positionnement */
+}
+  </style>
+  
+</head>
+<body>
+  <h1>Déplace ton Acteur (flèches)</h1>
+  <div id="game-container">
+    <div id="world"></div>
+  </div>
+
+  <script type="module"  src="./dist/src/game_prog_fonctionnelle.js"></script>
+</body>
+</html>
