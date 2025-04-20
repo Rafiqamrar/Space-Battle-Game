@@ -117,7 +117,7 @@ document.addEventListener("keydown", (e) => {
 window.onload = () => {
     console.log("DOM chargé !");
     renderWorld(world); // si 'world' est bien dans le scope ici
-  }
+  };
 // Afficher le monde pour la première fois
 //renderWorld(world);
 //simulateTick(world); // Simulate a tick to display the actors in the game container
