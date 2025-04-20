@@ -3,6 +3,8 @@ import { make_actor } from "./actor_funcs.js";
 import { move, make_projectile, collide, update_func, send_func, detect_collisions, pickup, checkPickupConditions, position_add } from "./moves.js";
 import { checkCollisions } from "./temp.js";
 import { shoot } from "./runtime.js";
+
+console.log("commented code "); 
 /*
 function renderWorld(world: world): void {
     const worldDiv = document.getElementById("world");
@@ -31,7 +33,7 @@ function renderWorld(world: world): void {
         worldDiv.appendChild(actorDiv);
     }
 }*/
-
+/*
 // Fonction pour créer et afficher les acteurs dans le DOM
 function renderWorld(world: world) {
     const worldElement = document.getElementById('world');
@@ -118,6 +120,8 @@ window.onload = () => {
     console.log("DOM chargé !");
     renderWorld(world); // si 'world' est bien dans le scope ici
   };
+
 // Afficher le monde pour la première fois
 //renderWorld(world);
 //simulateTick(world); // Simulate a tick to display the actors in the game container
+*/
