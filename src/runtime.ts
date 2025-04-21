@@ -1,9 +1,10 @@
 import { world, actor, position } from "./struct.js";
-import { make_actor, generate_enemy, } from "./actor_funcs.js";
+import { make_actor, generate_enemy, generate_wall, generateBonus} from "./actor_funcs.js";
 import { position_add, make_projectile} from "./moves.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
 import {  ScreenBuffer } from "./new_spaceship.js";
+import {  generateWall } from "./terrain.js";
 
 
 //C’est un **buffer temporaire** (file d’attente) dans lequel on stocke **les nouveaux acteurs** à ajouter **pendant** un `tick`.
@@ -61,19 +62,6 @@ function simulateTick(world: world) {
     //displayGame(world.actors);
 }
 
-/*
-//////// fonction qui gère l'exécution du jeu sur un nombre donné de ticks.
-function runtime(world: world, ticks: number) {
-    for (let i = 0; i < ticks; i++) {
-        console.log(`Tick ${i + 1}:`);
-        simulateTick(world);
-        console.log(world.actors);
-        //world.actors[1].send(world.actors[0], { key: "move", params: [66, 79] });
-        //world.actors[2].send(world.actors[0], { key: "collide", params: [20] });
-        //actor5.send(actor4, { key: "move", params: [2, 3] }); 
-    }
-}
-*/
 
 function runtime(world: world, ticks: number) {
     const actor0 = world.actors[0];
@@ -143,6 +131,23 @@ function initRuntime(): world {
     const actor5: actor = make_actor(pos5, "rafiq");
 
     world.actors.push(actor3, actor4, actor5);
+   /* for (let x = 0; x < 100; x++) {
+        world.actors.push(generate_wall({ x, y: 0 }));         
+        world.actors.push(generate_wall({ x, y: 22 }));        
+    }
+
+    world.actors.push(generateBonus(20, 10));
+    world.actors.push(generateBonus(40, 6));
+    world.actors.push(generateBonus(60, 14));*/
+
+
+    const wallTop = generateWall(0, 2, 50); 
+    const wallBottom = generateWall(0, 22, 50); 
+
+    const bonus1 = generateBonus(20, 12);
+    const bonus2 = generateBonus(40, 18);
+
+    world.actors.push(...wallTop, ...wallBottom, bonus1, bonus2);
     return world;
 }
 

@@ -38,7 +38,7 @@ import { checkCollisions } from "./temp.js";
 
 
 import * as fs from "fs";
-import { make_actor } from "./actor_funcs.js";
+import { make_actor, generate_wall } from "./actor_funcs.js";
 import { initRuntime } from "./runtime.js";
 import { move } from "./moves.js";
 export const ScreenBuffer = T.ScreenBuffer;
@@ -51,15 +51,26 @@ const sprites: Record<string, any> = {};
 
 function fill_sprites(sprites: Record<string, any>, wld: world) {
 	wld.actors.forEach(actor => {
-		if (actor.name.startsWith("projectile_"))
-			sprites[actor.name] = ScreenBuffer.loadSync('./data/enemy.sbuf');
-		else
-			sprites[actor.name] = ScreenBuffer.loadSync('./data/actor.sbuf');
+		let spritePath = './data/actor.sbuf'; 
+
+		if (actor.name.startsWith("projectile_")) {
+			spritePath = './data/enemy.sbuf';
+		} else if (actor.name.startsWith("wall_")) {
+			spritePath = './data/wall.sbuf';
+		} else if (actor.name === "❤️ bonus" || actor.name.includes("bonus") || actor.name === "pickup") {
+			spritePath = './data/bonus.sbuf';
+		}
+
+		const buffer = ScreenBuffer.loadSync(spritePath);
+		sprites[actor.name] = buffer;
 		sprites[actor.name].x = actor.location.x;
 		sprites[actor.name].y = actor.location.y;
-	});
 
+		//actor.affichage = buffer; 
+	});
 }
+
+
 
 
 function generateActorSbuf() {
@@ -124,6 +135,53 @@ function generateArrowSbuf() {
 	arrowBuffer.saveSync(targetPath);
 	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
 }
+
+function generateBonusSbuf() {
+	const sourcePath = './data/bonus.txt';
+	const targetPath = './data/bonus.sbuf';
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier bonus.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+
+	const bonusBuffer = ScreenBuffer.createFromChars({
+		attr: { color: 'green', bold: true },
+		transparencyChar: ' ',
+		transparencyType: ScreenBuffer.TRANSPARENCY
+	}, content);
+
+	bonusBuffer.saveSync(targetPath);
+	console.log('✔ bonus.sbuf généré avec succès à partir de bonus.txt.');
+}
+
+
+
+function generateWallSbuf() {
+	const sourcePath = './data/wall.txt';
+	const targetPath = './data/wall.sbuf';
+
+	if (fs.existsSync(targetPath)) {
+		console.log('Fichier wall.sbuf déjà généré.');
+		return;
+	}
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+	const wallBuffer = ScreenBuffer.createFromChars({
+		attr: { color: 'yellow', bold: true },
+		transparencyChar: ' ',
+		transparencyType: ScreenBuffer.TRANSPARENCY,
+	}, content);
+
+	wallBuffer.saveSync(targetPath);
+	console.log('✔ wall.sbuf généré avec succès à partir de wall.txt.');
+}
+
+
+
+
 
 function init(callback: () => void) {
 	T.getDetectedTerminal((error: any, detectedTerm: any) => {
@@ -372,6 +430,8 @@ function animate() {
 generateActorSbuf();
 generateArrowSbuf();
 generateEnemySbuf();
+generateWallSbuf();  
+generateBonusSbuf(); 
 
 const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 

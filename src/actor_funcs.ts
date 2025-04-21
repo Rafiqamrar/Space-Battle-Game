@@ -62,6 +62,23 @@ function generate_enemy(p: position, aff?: any):actor {
     return enemy;
 }
 
+function generateBonus(x: number, y: number): actor {
+	return {
+		name: "❤️ bonus",
+		location: { x, y },
+		health: 1,
+		mailbox: [],
+		actions: {
+			collide: (a: actor) => ({ ...a, health: a.health + 10 })
+		},
+		send: () => {},
+		update: (a: actor) => a,
+		clock: 0,
+		history: [],
+		affichage: null
+	};
+}
+
 
 function update_actor_position(a: actor, p: position): actor {
     const new_actor: actor = a;
@@ -86,6 +103,6 @@ function updateActor(actor: actor) {
 
 
 
-export { make_actor, update_actor_position, generate_enemy , generate_wall};
+export { make_actor, update_actor_position, generate_enemy , generate_wall, generateBonus};
 
 
