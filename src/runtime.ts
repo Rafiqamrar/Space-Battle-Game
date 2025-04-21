@@ -130,7 +130,7 @@ function initRuntime(): world {
     const pos5: position = { x: 150, y: 11 };
     const actor5: actor = make_actor(pos5, "rafiq");
 
-    world.actors.push(actor3, actor4, actor5);
+    world.actors.push(actor3);
    /* for (let x = 0; x < 100; x++) {
         world.actors.push(generate_wall({ x, y: 0 }));         
         world.actors.push(generate_wall({ x, y: 22 }));        
@@ -138,16 +138,19 @@ function initRuntime(): world {
 
     world.actors.push(generateBonus(20, 10));
     world.actors.push(generateBonus(40, 6));
-    world.actors.push(generateBonus(60, 14));*/
+    world.actors.push(generateBonus(60, 14));
 
 
-    const wallTop = generateWall(0, 2, 50); 
-    const wallBottom = generateWall(0, 22, 50); 
+    const bottomY = viewport.height - 3; // 2 lignes de marge
+    const wallBottom = generateWall(3, bottomY, 25);
 
-    const bonus1 = generateBonus(20, 12);
-    const bonus2 = generateBonus(40, 18);
 
-    world.actors.push(...wallTop, ...wallBottom, bonus1, bonus2);
+
+    world.actors.push(...wallBottom);*/
+
+
+    world.actors.push(generateBonus(25, 10));
+	world.actors.push(generateBonus(50, 14));
     return world;
 }
 

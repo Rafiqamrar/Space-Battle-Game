@@ -31,6 +31,7 @@ import { default as T } from "terminal-kit";
 
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
+import {  generateWall } from "./terrain.js";
 
 //console.log(T)
 //console.log(T.terminal)
@@ -66,7 +67,7 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 		sprites[actor.name].x = actor.location.x;
 		sprites[actor.name].y = actor.location.y;
 
-		//actor.affichage = buffer; 
+		actor.affichage = buffer; 
 	});
 }
 
@@ -106,7 +107,7 @@ function generateEnemySbuf() {
 	const content = fs.readFileSync(sourcePath, 'utf8');
 
 	const enemyBuffer = ScreenBuffer.createFromChars({
-		attr: { color: 'red', bold: true },
+		attr: { color: 'yellow', bold: true },
 		transparencyChar: ' ',
 		transparencyType: ScreenBuffer.TRANSPARENCY
 	}, content);
@@ -163,21 +164,20 @@ function generateWallSbuf() {
 	const sourcePath = './data/wall.txt';
 	const targetPath = './data/wall.sbuf';
 
-	if (fs.existsSync(targetPath)) {
-		console.log('Fichier wall.sbuf déjà généré.');
-		return;
-	}
+	if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath); // <== Force la régénération
 
 	const content = fs.readFileSync(sourcePath, 'utf8');
+
 	const wallBuffer = ScreenBuffer.createFromChars({
-		attr: { color: 'yellow', bold: true },
+		attr: { color: 'magenta', bold: true }, // 💡 change la couleur ici si tu veux
 		transparencyChar: ' ',
 		transparencyType: ScreenBuffer.TRANSPARENCY,
 	}, content);
 
 	wallBuffer.saveSync(targetPath);
-	console.log('✔ wall.sbuf généré avec succès à partir de wall.txt.');
+	console.log('✔ wall.sbuf régénéré avec succès');
 }
+
 
 
 
@@ -227,13 +227,14 @@ function createBackground() {
 	//sprites.nebula = ScreenBuffer.loadSync('./data/nebula.sbuf');
 
 	//createBackgroundStars(sprites.background.width * sprites.background.height * 0.004);
-	createBackgroundTrails(sprites.background.width * sprites.background.height * 0.008);
+	//createBackgroundTrails(sprites.background.width * sprites.background.height * 0.008);
+	createBackgroundTrails(sprites.background.width * sprites.background.height * 0.02);
 	//createBackgroundPlanets(sprites.background.width * sprites.background.height * 0.0001);
 	//createBackgroundNebula(sprites.background.width * sprites.background.height * 0.0003);
 }
 
 // apres
-function createBackgroundTrails(nTrails: number) {
+/*function createBackgroundTrails(nTrails: number) {
 	for (let i = 0; i < nTrails; i++) {
 		const x = Math.floor(Math.random() * sprites.background.width);
 		const y = Math.floor(Math.random() * sprites.background.height);
@@ -247,7 +248,30 @@ function createBackgroundTrails(nTrails: number) {
 			}, '-');
 		}
 	}
+}*/
+
+function createBackgroundTrails(nTrails: number) {
+	const starSymbols = ['.', '+', '*', '✦', '✧', '⋆', '•'];
+	const starColors = ['gray', 'white', 'blue', 'magenta', 'cyan'];
+
+	for (let i = 0; i < nTrails; i++) {
+		const x = Math.floor(Math.random() * sprites.background.width);
+		const y = Math.floor(Math.random() * sprites.background.height);
+		const length = 1 + Math.floor(Math.random() * 3); // Longueur réduite pour plus de finesse
+		const symbol = starSymbols[Math.floor(Math.random() * starSymbols.length)];
+		const color = starColors[Math.floor(Math.random() * starColors.length)];
+
+		for (let j = 0; j < length; j++) {
+			const char = Math.random() < 0.5 ? symbol : ' ';
+			sprites.background.put({
+				x: (x + j) % sprites.background.width,
+				y,
+				attr: { color: color, bgColor: 'black' }
+			}, char);
+		}
+	}
 }
+
 
 
 function inputs(key: string) {
@@ -390,9 +414,16 @@ function draw() {
 	// sprites.main.draw({ dst: viewport, blending: true, wrap: 'both' });
 	const stats = viewport.draw({ delta: true });
 
-	term.moveTo.eraseLine.bgWhite.green(1, 1,
+	/*term.moveTo.eraseLine.bgWhite.green(1, 1,
 		'Arrow keys: move the ship - Q/Ctrl-C: Quit - Redraw stats: %d cells, %d moves, %d attrs, %d writes\n',
-		stats.cells, stats.moves, stats.attrs, stats.writes);
+		stats.cells, stats.moves, stats.attrs, stats.writes);*/
+	const player = wld.actors[0];
+	const playerHealth = player.health;
+	const gameLevel = 1; // tu peux mettre une variable dynamique si besoin
+	
+	term.moveTo(1, 1);
+	term.eraseLine(); // Efface l’ancienne ligne si elle existe
+	term.bgBlack.white(`❤️ Health: ${playerHealth}   🚀 Level: ${gameLevel}`);
 
 }
 
@@ -435,14 +466,19 @@ generateBonusSbuf();
 
 const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 
-const wld: world = initRuntime();
-wld.actors.forEach(actor => {
-	actor.affichage = acteurAffichage;
-});
 
+const wld: world = initRuntime();
+/*wld.actors.forEach(actor => {
+	actor.affichage = acteurAffichage;
+});*/
+
+const bottomY = 20 
+const wallBottom = generateWall(3, bottomY, 25);
+wld.actors.push(...wallBottom);
 
 
 const playerAffichage = ScreenBuffer.loadSync('./data/arrow.sbuf');
+playerAffichage.fill({ attr: { color: 'magenta', bgColor: 'black' } });
 
 // const pos0: position = { x: 5, y: Math.floor(viewport.height / 2 - playerAffichage.height / 2) };
 const pos0: position = { x: 5, y: 15 };

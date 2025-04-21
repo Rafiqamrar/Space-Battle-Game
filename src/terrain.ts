@@ -5,15 +5,26 @@ import { position_add } from "./moves.js";
 
 
 function generateWall(xStart: number, y: number, length: number): actor[] {
-    const wall: actor[] = [];
-    for (let i = 0; i < length; i++) {
-        const pos = { x: xStart + i, y };
-        const w = generate_wall(pos);
-        w.name = `wall_${pos.x}_${pos.y}`;
-        wall.push(w);
-    }
-    return wall;
+	const walls: actor[] = [];
+
+	for (let x = xStart; x < xStart + length; x++) {
+		walls.push({
+			name: "wall_" + x + "_" + y,
+			location: { x, y },
+			health: 999,
+			mailbox: [],
+			actions: {},
+			send: () => {},
+			update: a => a,
+			clock: 0,
+			history: [],
+			affichage: undefined 
+		});
+	}
+
+	return walls;
 }
+
 
 function generateEnemies(startX: number, count: number): actor[] {
     const enemies: actor[] = [];
