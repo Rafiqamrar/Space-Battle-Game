@@ -472,9 +472,9 @@ const wld: world = initRuntime();
 	actor.affichage = acteurAffichage;
 });*/
 
-const bottomY = 20; 
+/*const bottomY = 20; 
 const wallBottom = generateWall(3, bottomY, 25);
-wld.actors.push(...wallBottom);
+wld.actors.push(...wallBottom);*/
 
 
 const playerAffichage = ScreenBuffer.loadSync('./data/arrow.sbuf');
