@@ -24,6 +24,7 @@ function pickup(a: actor, amount: number): actor {
 }
 
 function checkPickupConditions(a: actor): actor {
+  if (a.name.includes("projectile")) {
   if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
       return pickup(a, 30);
   }
@@ -32,6 +33,11 @@ function checkPickupConditions(a: actor): actor {
   }
   return a;
 }
+  else {
+    return a;
+  }
+}
+
 
 const collide = (actor: actor, damage: number) => {
   const newAct: actor = actor;
@@ -144,7 +150,7 @@ export function make_projectile(pos: position, velocity: [number, number], name 
     location: pos,
     health: 1,
     mailbox: [],
-    actions: {},
+    actions: { collide },
     clock: 0,
     history: {},
     send: send_func,

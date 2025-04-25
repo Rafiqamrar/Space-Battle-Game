@@ -17,32 +17,35 @@ import {update_func, detect_collisions} from "./moves.js";
 
 function checkCollisions(world: world): void {
 	const collisions: string[] = detect_collisions(world.actors);
-
+	const collision_checked: Set<string> = new Set();
 	world.actors.forEach(actor => {
 		const collided = collisions.includes(actor.name);
 		if (collided) {
-			if (actor.name.includes("projectile")) {
-				actor.health = -1;
-			} else if (actor.name === "❤️ bonus" || actor.name.includes("bonus")) {
-				actor.health = -1;
-			} else {
-				for (const other of world.actors) {
+			if (!collision_checked.has(actor.name)) {
+				world.actors.forEach(other => {
 					if (
 						other.name !== actor.name &&
 						other.location.x === actor.location.x &&
 						other.location.y === actor.location.y
 					) {
 						if (other.name.includes("projectile")) {
-							actor.send(actor, { key: "collide", params: [10] }); 
+							other.send(actor, { key: "collide", params: [10] }); 
+							other.health = -1;
+							collision_checked.add(actor.name);
 						} else if (other.name.includes("bonus")) {
-							other.send(actor, { key: "collide", params: [] });
-
+							other.send(actor, { key: "collide", params: [-10] }); 
+							other.health = -1;
+							collision_checked.add(actor.name);
+						} else if (other.name.includes("enemy")) {
+							other.send(actor, { key: "collide", params: [10] }); 
+							other.health -= 10;
+							collision_checked.add(actor.name);
 						}
 					}
-				}
+				});
 			}
 		}
-	});
+});
 }
 
 /*function renderHealthBar(current: number, max: number, width: number): string {

@@ -63,24 +63,19 @@ function generate_wall(p: position, aff?: any):actor {
 }*/ 
 
 function generateBonus(x: number, y: number): actor {
-	return {
+    const bonus: actor = {
 		name: "❤️ bonus",
 		location: { x, y },
 		health: 1,
 		mailbox: [],
-		actions: {
-            collide: (a: actor, self: actor) => {
-                self.health = -1;
-                return { ...a, health: a.health + 5 };
-            }
-        },
-        
-		send: () => {},
-		update: (a: actor) => a,
+		actions: {},
+		send: send_func,
+		update: update_func,
 		clock: 0,
 		history: [],
 		affichage: null
-	};
+      };
+	return bonus;
 }
 
 /*function generateBonus(x: number, y: number): actor {

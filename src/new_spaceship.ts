@@ -31,7 +31,7 @@ import { default as T } from "terminal-kit";
 
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
-import { make_projectile } from "./moves.js";
+import { make_projectile, send_func, update_func } from "./moves.js";
 import {  generateWall } from "./terrain.js";
 
 //console.log(T)
@@ -372,10 +372,10 @@ type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
 function inputs2(key: InputKey) {
 	switch (key) {
 		case 'UP':
-			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, -2] });
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, -1] });
 			break;
 		case 'DOWN':
-			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, 2] });
+			wld.actors[0].send(wld.actors[0], { key: "move", params: [0, 1] });
 			break;
 		case 'RIGHT':
 			wld.actors[0].send(wld.actors[0], { key: "move", params: [1, 0] });
@@ -486,8 +486,8 @@ function generateEnemy(x: number, y: number): actor {
 				};
 			}
 		},
-		send: () => {},
-		update: (a) => a.actions.update(a),
+		send: send_func,
+		update: update_func,
 	};
 	return enemy;
 }
@@ -569,7 +569,7 @@ function animate() {
 		terminate();
 	}
 	wld.actors = wld.actors.filter(actor => actor.health > 0);
-	wld.actors = wld.actors.filter(actor => actor.clock < 147);
+	// wld.actors = wld.actors.filter(actor => actor.clock < 147);
 	wld.actors = wld.actors.map(actor => actor.update(actor));
 	nextPosition();
 	nextPosition2();
