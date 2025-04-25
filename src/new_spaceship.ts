@@ -31,6 +31,7 @@ import { default as T } from "terminal-kit";
 
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
+import { make_projectile } from "./moves.js";
 import {  generateWall } from "./terrain.js";
 
 //console.log(T)
@@ -54,9 +55,11 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 	wld.actors.forEach(actor => {
 		let spritePath = './data/actor.sbuf'; 
 
-		if (actor.name.startsWith("projectile_")) {
+		if (actor.name.includes("projectile")) {
+			spritePath = './data/projectile.sbuf';
+		} else if (actor.name.startsWith("💀")) {
 			spritePath = './data/enemy.sbuf';
-		} else if (actor.name.startsWith("wall_")) {
+		}else if (actor.name.startsWith("wall_")) {
 			spritePath = './data/wall.sbuf';
 		} else if (actor.name === "❤️ bonus" || actor.name.includes("bonus") || actor.name === "pickup") {
 			spritePath = './data/bonus.sbuf';
@@ -68,6 +71,8 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 		sprites[actor.name].y = actor.location.y;
 
 		actor.affichage = buffer; 
+		//console.log(`🎯 Actor: ${actor.name}, Sprite: ${spritePath}`);
+
 	});
 }
 
@@ -116,7 +121,7 @@ function generateEnemySbuf() {
 	console.log('✔ enemy.sbuf généré avec succès à partir de enemy.txt.');
 }
 
-function generateArrowSbuf() {
+/*function generateArrowSbuf() {
 	const sourcePath = './data/arrow.txt';
 	const targetPath = './data/arrow.sbuf';
 
@@ -135,7 +140,7 @@ function generateArrowSbuf() {
 
 	arrowBuffer.saveSync(targetPath);
 	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
-}
+}*/
 
 function generateBonusSbuf() {
 	const sourcePath = './data/bonus.txt';
@@ -158,18 +163,36 @@ function generateBonusSbuf() {
 	console.log('✔ bonus.sbuf généré avec succès à partir de bonus.txt.');
 }
 
+function generateProjectileSbuf() {
+	const sourcePath = './data/projectile.txt';
+	const targetPath = './data/projectile.sbuf';
+
+	if (fs.existsSync(targetPath)) return;
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+	const buffer = ScreenBuffer.createFromChars({
+		attr: { color: 'red', bold: true },
+		transparencyChar: ' ',
+		transparencyType: ScreenBuffer.TRANSPARENCY
+	}, content);
+
+	buffer.saveSync(targetPath);
+	console.log('✔ enemy_projectile.sbuf généré avec succès');
+}
+
+
 
 
 function generateWallSbuf() {
 	const sourcePath = './data/wall.txt';
 	const targetPath = './data/wall.sbuf';
 
-	if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath); // <== Force la régénération
+	if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath); 
 
 	const content = fs.readFileSync(sourcePath, 'utf8');
 
 	const wallBuffer = ScreenBuffer.createFromChars({
-		attr: { color: 'magenta', bold: true }, // 💡 change la couleur ici si tu veux
+		attr: { color: 'magenta', bold: true }, 
 		transparencyChar: ' ',
 		transparencyType: ScreenBuffer.TRANSPARENCY,
 	}, content);
@@ -229,8 +252,6 @@ function createBackground() {
 	//createBackgroundStars(sprites.background.width * sprites.background.height * 0.004);
 	//createBackgroundTrails(sprites.background.width * sprites.background.height * 0.008);
 	createBackgroundTrails(sprites.background.width * sprites.background.height * 0.02);
-	//createBackgroundPlanets(sprites.background.width * sprites.background.height * 0.0001);
-	//createBackgroundNebula(sprites.background.width * sprites.background.height * 0.0003);
 }
 
 // apres
@@ -257,7 +278,7 @@ function createBackgroundTrails(nTrails: number) {
 	for (let i = 0; i < nTrails; i++) {
 		const x = Math.floor(Math.random() * sprites.background.width);
 		const y = Math.floor(Math.random() * sprites.background.height);
-		const length = 1 + Math.floor(Math.random() * 3); // Longueur réduite pour plus de finesse
+		const length = 1 + Math.floor(Math.random() * 3); 
 		const symbol = starSymbols[Math.floor(Math.random() * starSymbols.length)];
 		const color = starColors[Math.floor(Math.random() * starColors.length)];
 
@@ -393,6 +414,99 @@ function nextPosition2() {
 	});
 }
 
+/*function generateEnemyProjectile(x: number, y: number): actor {
+	return {
+		name: "projectile_" + Date.now(),
+		location: { x, y },
+		health: 1,
+		mailbox: [],
+		clock: 0,
+		history: [],
+		affichage: ScreenBuffer.loadSync('./data/arrow.sbuf'),
+		actions: {
+			update: (self: actor) => {
+				const newX = self.location.x - 1;
+				const newClock = self.clock + 1;
+
+				if (newX < 0 || newClock > 100) {
+					return { ...self, health: -1 };
+				}
+
+				return {
+					...self,
+					location: { ...self.location, x: newX },
+					clock: newClock
+				};
+			}
+		},
+		send: () => {},
+		update: (a) => a.actions.update(a),
+	};
+}*/
+
+function generateEnemyProjectile(x: number, y: number): actor {
+	return make_projectile(
+		{ x, y },
+		[-1, 0], 
+		"projectile",
+		40,
+		ScreenBuffer.loadSync('./data/projectile.sbuf')
+	);
+}
+
+
+
+function generateEnemy(x: number, y: number): actor {
+	const affichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
+	const direction = 1; 
+	let lastDir = direction;
+
+	const enemy: actor = {
+		name: "💀_enemy_" + Date.now(),
+		location: { x, y },
+		health: 10,
+		mailbox: [],
+		clock: 0,
+		history: [],
+		affichage,
+		actions: {
+			update: (self: actor) => {
+				let newY = self.location.y + lastDir;
+				if (newY < 2 || newY > 22) lastDir *= -1;
+				newY = self.location.y + lastDir;
+				if (self.clock % 10 === 0) {
+					const arrow = generateEnemyProjectile(self.location.x - 1, self.location.y);
+					wld.actors.push(arrow);
+				}
+
+				return {
+					...self,
+					location: { ...self.location, y: newY },
+					clock: self.clock + 1
+				};
+			}
+		},
+		send: () => {},
+		update: (a) => a.actions.update(a),
+	};
+	return enemy;
+}
+
+function renderHealthBar(current: number, max: number, width: number): string {
+	const ratio = Math.max(0, Math.min(current / max, 1));
+	const filled = Math.round(width * ratio);
+	const empty = width - filled;
+
+	let color = 'green';
+	if (ratio < 0.3) color = 'red';
+	else if (ratio < 0.6) color = 'yellow';
+
+	return T.terminal.str
+		.bgBlack[color]('█'.repeat(filled)) +
+		T.terminal.str.bgBlack(' '.repeat(empty));
+}
+
+
 function draw() {
 	fill_sprites(sprites, wld);
 	sprites.background.draw({ dst: viewport, tile: true });
@@ -421,9 +535,18 @@ function draw() {
 	const playerHealth = player.health;
 	const gameLevel = 1; // tu peux mettre une variable dynamique si besoin
 	
+	//const color = playerHealth < 30 ? 'red' : 'white';
+	//term.bgBlack[color](`❤️ Health: ${playerHealth}   🚀 Level: ${gameLevel}`);
+
+	const healthBar = renderHealthBar(playerHealth, 100, 20);
 	term.moveTo(1, 1);
-	term.eraseLine(); // Efface l’ancienne ligne si elle existe
-	term.bgBlack.white(`❤️ Health: ${playerHealth}   🚀 Level: ${gameLevel}`);
+	term.eraseLine();
+	term.bgBlack.white(`❤️ Health: ${playerHealth} `);
+	term(healthBar); // ✅ Utilise term() pas term.write
+	term.bgBlack.white(`   🚀 Level: ${gameLevel}`);
+
+
+
 
 }
 
@@ -459,8 +582,9 @@ function animate() {
 }
 
 generateActorSbuf();
-generateArrowSbuf();
+//generateArrowSbuf();
 generateEnemySbuf();
+generateProjectileSbuf();
 generateWallSbuf();  
 generateBonusSbuf(); 
 
@@ -477,7 +601,7 @@ const wallBottom = generateWall(3, bottomY, 25);
 wld.actors.push(...wallBottom);*/
 
 
-const playerAffichage = ScreenBuffer.loadSync('./data/arrow.sbuf');
+const playerAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 playerAffichage.fill({ attr: { color: 'magenta', bgColor: 'black' } });
 
 // const pos0: position = { x: 5, y: Math.floor(viewport.height / 2 - playerAffichage.height / 2) };
@@ -491,4 +615,4 @@ init(() => {
 	animate();
 });
 
-export { viewport, wld };
+export { viewport, wld, generateEnemy, generateEnemyProjectile };

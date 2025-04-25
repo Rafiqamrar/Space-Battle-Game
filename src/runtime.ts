@@ -1,9 +1,9 @@
 import { world, actor, position } from "./struct.js";
-import { make_actor, generate_enemy, generate_wall, generateBonus} from "./actor_funcs.js";
+import { make_actor, generate_wall, generateBonus} from "./actor_funcs.js";
 import { position_add, make_projectile} from "./moves.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
-import {  ScreenBuffer } from "./new_spaceship.js";
+import { generateEnemy } from "./new_spaceship.js";
 import {  generateWall } from "./terrain.js";
 
 
@@ -54,10 +54,10 @@ function simulateTick(world: world) {
     };
 
 
-    const enemy = generate_enemy(p);
+   /* const enemy = generate_enemy(p);
     const message1 = { key: "move", params: [-1, Math.floor(Math.random() * 40) - 20] };
     enemy.mailbox.push(message1);
-    world.actors.push(enemy);
+    world.actors.push(enemy);*/
 
     //displayGame(world.actors);
 }
@@ -136,17 +136,18 @@ function initRuntime(): world {
         world.actors.push(generate_wall({ x, y: 22 }));        
     }
 
-    world.actors.push(generateBonus(20, 10));
-    world.actors.push(generateBonus(40, 6));
-    world.actors.push(generateBonus(60, 14));
 
-
-    const bottomY = viewport.height - 3; // 2 lignes de marge
+    const bottomY = viewport.height - 3; 
     const wallBottom = generateWall(3, bottomY, 25);
-
-
-
     world.actors.push(...wallBottom);*/
+    
+
+    for (let i = 0; i < 3; i++) {
+        const x = 80 + i * 10;
+        const y = 5 + i * 5;
+        world.actors.push(generateEnemy(x, y));
+    }
+    
 
 
     world.actors.push(generateBonus(25, 10));

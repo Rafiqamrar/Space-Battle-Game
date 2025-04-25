@@ -45,8 +45,8 @@ function generate_wall(p: position, aff?: any):actor {
     return wall;
 }
 
-
-function generate_enemy(p: position, aff?: any):actor {
+// kayna fct f new_spaceship 7ssn mn hadi
+/*function generate_enemy(p: position, aff?: any):actor {
     const enemy: actor = {
         name: "enemy",
         location: p,
@@ -60,7 +60,7 @@ function generate_enemy(p: position, aff?: any):actor {
         affichage: aff
     };
     return enemy;
-}
+}*/ 
 
 function generateBonus(x: number, y: number): actor {
 	return {
@@ -69,8 +69,12 @@ function generateBonus(x: number, y: number): actor {
 		health: 1,
 		mailbox: [],
 		actions: {
-			collide: (a: actor) => ({ ...a, health: a.health + 10 })
-		},
+            collide: (a: actor, self: actor) => {
+                self.health = -1;
+                return { ...a, health: a.health + 5 };
+            }
+        },
+        
 		send: () => {},
 		update: (a: actor) => a,
 		clock: 0,
@@ -79,30 +83,45 @@ function generateBonus(x: number, y: number): actor {
 	};
 }
 
+/*function generateBonus(x: number, y: number): actor {
+	const bonus = {} as actor; 
+
+	bonus.name = "❤️ bonus";
+	bonus.location = { x, y };
+	bonus.health = 1;
+	bonus.mailbox = [];
+	bonus.clock = 0;
+	bonus.history = [];
+	bonus.affichage = null;
+
+	bonus.actions = {
+		collide: (a: actor, self: actor) => {
+			self.health = -1;  
+			return { ...a, health: a.health + 5 };
+		}
+	};
+
+	bonus.send = (target: actor, msg: message) => {
+		if (msg.key === "collide") {
+			const result = bonus.actions.collide(target, bonus);
+			if (result) Object.assign(target, result);
+		}
+	};
+
+	bonus.update = (a: actor) => a;
+
+	return bonus;
+}*/
+
+
 
 function update_actor_position(a: actor, p: position): actor {
     const new_actor: actor = a;
     new_actor.location = p;
     return new_actor;
 }
-/*
-function updateActor(actor: actor) {
-    /////On doit ajouter la logique de l'update
-    if (actor.health > 0) {
-        console.log(`${actor.name} is alive and ready for updates.`);
-        const updatedActor = actor.update(actor);
-        console.log(`${actor.name} has been updated.`);
-        Object.assign(actor, updatedActor);
-    } else {
-        console.log(`${actor.name} cannot be updated because they are dead.`);
-
-    }
-}
-*/
 
 
-
-
-export { make_actor, update_actor_position, generate_enemy , generate_wall, generateBonus};
+export { make_actor, update_actor_position, generate_wall, generateBonus};
 
 

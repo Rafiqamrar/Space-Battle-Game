@@ -140,7 +140,7 @@ function detect_collisions(actors: actor[]): string[] {
 
 export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10, aff?: any): actor {
   const proj: actor = {
-    name: `🔫 ${name}`,
+    name: `${name}`,
     location: pos,
     health: 1,
     mailbox: [],
@@ -152,10 +152,25 @@ export function make_projectile(pos: position, velocity: [number, number], name 
     affichage: aff
   };
 
-  const tick = (a: actor): actor => {
+  /*const tick = (a: actor): actor => {
     const newPos = position_add(a.location, velocity[0], velocity[1]);
     return make_projectile(newPos, velocity, name);
+  };*/
+  const tick = (a: actor): actor => {
+    const newClock = a.clock + 1;
+    const newPos = position_add(a.location, velocity[0], velocity[1]);
+  
+    if (newClock > lifetime || newPos.x < 0 || newPos.y < 0) {
+      return { ...a, health: -1 }; 
+    }
+  
+    return {
+      ...a,
+      location: newPos,
+      clock: newClock
+    };
   };
+  
 
   proj.actions.tick = tick;
 
