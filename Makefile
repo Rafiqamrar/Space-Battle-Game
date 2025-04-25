@@ -18,6 +18,6 @@ watch:
 clean:
 	rm -f *~ src/*~ src/*/*~ test/*~ html/*~
 	rm -rf dist/*
-	rm data/*.sbuf
+	rm -f data/*.sbuf
 
 .PHONY: archive build clean eslint parcel test run watch
