@@ -150,8 +150,8 @@ function initRuntime(): world {
     
 
 
-    world.actors.push(generateBonus(25, 10));
-	world.actors.push(generateBonus(50, 14));
+    world.actors.push(generateBonus(140, 10));
+	world.actors.push(generateBonus(140, 14));
     return world;
 }
 

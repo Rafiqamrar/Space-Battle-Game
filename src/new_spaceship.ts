@@ -57,7 +57,7 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 
 		if (actor.name.includes("projectile")) {
 			spritePath = './data/projectile.sbuf';
-		} else if (actor.name.startsWith("💀")) {
+		} else if (actor.name.startsWith("enemy")) {
 			spritePath = './data/enemy.sbuf';
 		}else if (actor.name.startsWith("wall_")) {
 			spritePath = './data/wall.sbuf';
@@ -320,7 +320,7 @@ const shoot2 = (act: actor): actor => {
 		/*update: (self) => {
 			return self.send(self, { key: "move", params: [1, 0] }), self;
 			}*/
-		update: (self) => {
+		update: (self: actor) => {
 			const updated = move(self, 1, 0); // avance vers la droite
 			const nextClock = updated.clock + 1;
 
@@ -351,7 +351,7 @@ const shoot3 = (act: actor): actor => {
 		/*update: (self) => {
 			return self.send(self, { key: "move", params: [1, 0] }), self;
 			}*/
-		update: (self) => {
+		update: (self:actor) => {
 			const updated = move(self, -1, 0); // avance vers la droite
 			const nextClock = updated.clock + 1;
 
@@ -462,7 +462,7 @@ function generateEnemy(x: number, y: number): actor {
 	let lastDir = direction;
 
 	const enemy: actor = {
-		name: "💀_enemy_" + Date.now(),
+		name: "enemy_" + Date.now(),
 		location: { x, y },
 		health: 10,
 		mailbox: [],
@@ -472,7 +472,7 @@ function generateEnemy(x: number, y: number): actor {
 		actions: {
 			update: (self: actor) => {
 				let newY = self.location.y + lastDir;
-				if (newY < 2 || newY > 22) lastDir *= -1;
+				if (newY < 2 || newY > 40) lastDir *= -1;
 				newY = self.location.y + lastDir;
 				if (self.clock % 10 === 0) {
 					const arrow = generateEnemyProjectile(self.location.x - 1, self.location.y);
@@ -551,16 +551,41 @@ function draw() {
 }
 
 let animationCounter = 0;
+function checkNextLevel(world: world) {
+    const hasEnemy = world.actors.some(actor => actor.name.startsWith('enemy'));
 
+    if (!hasEnemy) {
+        term.clear();
+        term.bgBlack();
+        term.white();
+        term.bold();
+
+        const message = '=== TOUT LES ENNEMIS SONT MORT,PASSAGE AU NIVEAU SUIVANT ===';
+        const width = term.width;
+        const x = Math.floor((width - message.length) / 2);
+
+        term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
+
+        term.styleReset();
+    }
+}
 
 
 function animate() {
+	const hasEnemy = wld.actors.some(actor => actor.name.startsWith('enemy'));
+	if(hasEnemy){
 	draw();
 
 	wld.actors[1].send(wld.actors[2], { key: "move", params: [0, 1] });
 
 	if (animationCounter % 10 === 0) {
-		wld.actors.push(shoot3(wld.actors[2]));
+		//wld.actors.push(shoot3(wld.actors[2]));
+		wld.actors.forEach(actor => {
+			if (actor.name.startsWith("enemy")) {
+			  wld.actors.push(shoot3(actor));
+			}
+		  });
+		  
 	}
 
 	const message1 = { key: "move", params: [1, 0] };
@@ -576,9 +601,25 @@ function animate() {
 	if (wld.actors.length === 1) {
 		terminate();
 	}
-	setTimeout(animate, 50);
-
+	
 	animationCounter++;
+	}
+	else {
+		term.clear();
+        term.bgBlack();
+        term.white();
+        term.bold();
+
+        const message = '=== TOUT LES ENNEMIS SONT MORT,PASSAGE AU NIVEAU SUIVANT ===';
+        const width = term.width;
+        const x = Math.floor((width - message.length) / 2);
+
+        term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
+
+        term.styleReset();
+		terminate();
+	}
+	setTimeout(animate, 50);
 }
 
 generateActorSbuf();

@@ -68,7 +68,20 @@ function generateBonus(x: number, y: number): actor {
 		location: { x, y },
 		health: 1,
 		mailbox: [],
-		actions: {},
+		actions : {
+            move,
+            /*update: (self) => {
+                return self.send(self, { key: "move", params: [1, 0] }), self;
+                }*/
+            update: (self:actor) => {
+                const updated = move(self, -1, 0); // avance vers la droite
+                const nextClock = updated.clock + 1;
+    
+                // Auto-destruction si temps écoulé
+    
+                return { ...updated, clock: nextClock };
+            }
+        },
 		send: send_func,
 		update: update_func,
 		clock: 0,
