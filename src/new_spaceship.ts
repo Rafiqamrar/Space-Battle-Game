@@ -32,7 +32,7 @@ import { default as T } from "terminal-kit";
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
 import { make_projectile, send_func, update_func } from "./moves.js";
-import {  generateWall } from "./terrain.js";
+import { generateWall } from "./terrain.js";
 
 //console.log(T)
 //console.log(T.terminal)
@@ -53,13 +53,13 @@ const sprites: Record<string, any> = {};
 
 function fill_sprites(sprites: Record<string, any>, wld: world) {
 	wld.actors.forEach(actor => {
-		let spritePath = './data/actor.sbuf'; 
+		let spritePath = './data/actor.sbuf';
 
 		if (actor.name.includes("projectile")) {
 			spritePath = './data/projectile.sbuf';
 		} else if (actor.name.startsWith("enemy")) {
 			spritePath = './data/enemy.sbuf';
-		}else if (actor.name.startsWith("wall_")) {
+		} else if (actor.name.startsWith("wall_")) {
 			spritePath = './data/wall.sbuf';
 		} else if (actor.name === "❤️ bonus" || actor.name.includes("bonus") || actor.name === "pickup") {
 			spritePath = './data/bonus.sbuf';
@@ -70,7 +70,7 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 		sprites[actor.name].x = actor.location.x;
 		sprites[actor.name].y = actor.location.y;
 
-		actor.affichage = buffer; 
+		actor.affichage = buffer;
 		//console.log(`🎯 Actor: ${actor.name}, Sprite: ${spritePath}`);
 
 	});
@@ -187,12 +187,12 @@ function generateWallSbuf() {
 	const sourcePath = './data/wall.txt';
 	const targetPath = './data/wall.sbuf';
 
-	if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath); 
+	if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
 
 	const content = fs.readFileSync(sourcePath, 'utf8');
 
 	const wallBuffer = ScreenBuffer.createFromChars({
-		attr: { color: 'magenta', bold: true }, 
+		attr: { color: 'magenta', bold: true },
 		transparencyChar: ' ',
 		transparencyType: ScreenBuffer.TRANSPARENCY,
 	}, content);
@@ -278,7 +278,7 @@ function createBackgroundTrails(nTrails: number) {
 	for (let i = 0; i < nTrails; i++) {
 		const x = Math.floor(Math.random() * sprites.background.width);
 		const y = Math.floor(Math.random() * sprites.background.height);
-		const length = 1 + Math.floor(Math.random() * 3); 
+		const length = 1 + Math.floor(Math.random() * 3);
 		const symbol = starSymbols[Math.floor(Math.random() * starSymbols.length)];
 		const color = starColors[Math.floor(Math.random() * starColors.length)];
 
@@ -351,7 +351,7 @@ const shoot3 = (act: actor): actor => {
 		/*update: (self) => {
 			return self.send(self, { key: "move", params: [1, 0] }), self;
 			}*/
-		update: (self:actor) => {
+		update: (self: actor) => {
 			const updated = move(self, -1, 0); // avance vers la droite
 			const nextClock = updated.clock + 1;
 
@@ -447,7 +447,7 @@ function nextPosition2() {
 function generateEnemyProjectile(x: number, y: number): actor {
 	return make_projectile(
 		{ x, y },
-		[-1, 0], 
+		[-1, 0],
 		"projectile",
 		40,
 		ScreenBuffer.loadSync('./data/projectile.sbuf')
@@ -458,7 +458,7 @@ function generateEnemyProjectile(x: number, y: number): actor {
 
 function generateEnemy(x: number, y: number): actor {
 	const affichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
-	const direction = 1; 
+	const direction = 1;
 	let lastDir = direction;
 
 	const enemy: actor = {
@@ -534,7 +534,7 @@ function draw() {
 	const player = wld.actors[0];
 	const playerHealth = player.health;
 	const gameLevel = 1; // tu peux mettre une variable dynamique si besoin
-	
+
 	//const color = playerHealth < 30 ? 'red' : 'white';
 	//term.bgBlack[color](`❤️ Health: ${playerHealth}   🚀 Level: ${gameLevel}`);
 
@@ -552,71 +552,71 @@ function draw() {
 
 let animationCounter = 0;
 function checkNextLevel(world: world) {
-    const hasEnemy = world.actors.some(actor => actor.name.startsWith('enemy'));
+	const hasEnemy = world.actors.some(actor => actor.name.startsWith('enemy'));
 
-    if (!hasEnemy) {
-        term.clear();
-        term.bgBlack();
-        term.white();
-        term.bold();
+	if (!hasEnemy) {
+		term.clear();
+		term.bgBlack();
+		term.white();
+		term.bold();
 
-        const message = '=== TOUT LES ENNEMIS SONT MORT,PASSAGE AU NIVEAU SUIVANT ===';
-        const width = term.width;
-        const x = Math.floor((width - message.length) / 2);
+		const message = '=== TOUT LES ENNEMIS SONT MORT,PASSAGE AU NIVEAU SUIVANT ===';
+		const width = term.width;
+		const x = Math.floor((width - message.length) / 2);
 
-        term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
+		term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
 
-        term.styleReset();
-    }
+		term.styleReset();
+	}
 }
 
 
 function animate() {
 	const hasEnemy = wld.actors.some(actor => actor.name.startsWith('enemy'));
-	if(hasEnemy){
-	draw();
+	if (hasEnemy) {
+		draw();
 
-	wld.actors[1].send(wld.actors[2], { key: "move", params: [0, 1] });
+		wld.actors[1].send(wld.actors[2], { key: "move", params: [0, 1] });
 
-	if (animationCounter % 10 === 0) {
-		//wld.actors.push(shoot3(wld.actors[2]));
-		wld.actors.forEach(actor => {
-			if (actor.name.startsWith("enemy")) {
-			  wld.actors.push(shoot3(actor));
-			}
-		  });
-		  
-	}
+		if (animationCounter % 10 === 0) {
+			//wld.actors.push(shoot3(wld.actors[2]));
+			wld.actors.forEach(actor => {
+				if (actor.name.startsWith("enemy")) {
+					wld.actors.push(shoot3(actor));
+				}
+			});
 
-	const message1 = { key: "move", params: [1, 0] };
-	checkCollisions(wld);
-	if (wld.actors[0].health < 0) {
-		terminate();
-	}
-	wld.actors = wld.actors.filter(actor => actor.health > 0);
-	// wld.actors = wld.actors.filter(actor => actor.clock < 147);
-	wld.actors = wld.actors.map(actor => actor.update(actor));
-	nextPosition();
-	nextPosition2();
-	if (wld.actors.length === 1) {
-		terminate();
-	}
-	
-	animationCounter++;
+		}
+
+		const message1 = { key: "move", params: [1, 0] };
+		checkCollisions(wld);
+		if (wld.actors[0].health < 0) {
+			terminate();
+		}
+		wld.actors = wld.actors.filter(actor => actor.health > 0);
+		// wld.actors = wld.actors.filter(actor => actor.clock < 147);
+		wld.actors = wld.actors.map(actor => actor.update(actor));
+		nextPosition();
+		nextPosition2();
+		if (wld.actors.length === 1) {
+			terminate();
+		}
+
+		animationCounter++;
 	}
 	else {
 		term.clear();
-        term.bgBlack();
-        term.white();
-        term.bold();
+		term.bgBlack();
+		term.white();
+		term.bold();
 
-        const message = '=== TOUT LES ENNEMIS SONT MORT,PASSAGE AU NIVEAU SUIVANT ===';
-        const width = term.width;
-        const x = Math.floor((width - message.length) / 2);
+		const message = '=== TOUT LES ENNEMIS SONT MORT,PASSAGE AU NIVEAU SUIVANT ===';
+		const width = term.width;
+		const x = Math.floor((width - message.length) / 2);
 
-        term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
+		term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
 
-        term.styleReset();
+		term.styleReset();
 		terminate();
 	}
 	setTimeout(animate, 50);
@@ -626,8 +626,8 @@ generateActorSbuf();
 //generateArrowSbuf();
 generateEnemySbuf();
 generateProjectileSbuf();
-generateWallSbuf();  
-generateBonusSbuf(); 
+generateWallSbuf();
+generateBonusSbuf();
 
 const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 
