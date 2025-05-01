@@ -42,9 +42,6 @@ function checkPickupConditions(a: actor): actor {
 const collide = (actor: actor, damage: number) => {
   const newAct: actor = actor;
   newAct.health -= damage;
-  if (newAct.health <= 0) {
-    console.log("Actor has died.");
-  }
   return newAct;
 };
 
@@ -133,10 +130,6 @@ function detect_collisions(actors: actor[]): string[] {
       collided.add(positions[key]);
     } else {
       positions[key] = actor.name;
-    }
-    function pickup(a: actor, amount: number): actor {
-      const newHealth = Math.min(200, a.health + amount);
-      return { ...a, health: newHealth };
     }
   });
 

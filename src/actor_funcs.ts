@@ -41,7 +41,7 @@ function generate_wall(p: position, aff?: any):actor {
 
 
 
-function generateBonus(x: number, y: number): actor {
+/*function generateBonus(x: number, y: number): actor {
     const bonus: actor = {
 		name: "❤️ bonus",
 		location: { x, y },
@@ -49,9 +49,7 @@ function generateBonus(x: number, y: number): actor {
 		mailbox: [],
 		actions : {
             move,
-            /*update: (self) => {
-                return self.send(self, { key: "move", params: [1, 0] }), self;
-                }*/
+           
             update: (self:actor) => {
                 const updated = move(self, -1, 0); // avance vers la droite
                 const nextClock = updated.clock + 1;
@@ -68,7 +66,7 @@ function generateBonus(x: number, y: number): actor {
 		affichage: null
       };
 	return bonus;
-}
+}*/
 
 /*function generateBonus(x: number, y: number): actor {
 	const bonus = {} as actor; 
@@ -109,6 +107,6 @@ function update_actor_position(a: actor, p: position): actor {
 }
 
 
-export { make_actor, update_actor_position, generate_wall, generateBonus};
+export { make_actor, update_actor_position, generate_wall, /*generateBonus*/};
 
 

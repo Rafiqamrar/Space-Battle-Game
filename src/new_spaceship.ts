@@ -61,7 +61,7 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 			spritePath = './data/enemy.sbuf';
 		} else if (actor.name === "wall") {
 			spritePath = './data/wall.sbuf';
-		} else if (actor.name === "❤️ bonus" || actor.name.includes("bonus") || actor.name === "pickup") {
+		} else if (actor.name.includes("BONUS") || actor.name.includes("bonus") || actor.name === "pickup") {
 			spritePath = './data/bonus.sbuf';
 		}
 
@@ -180,7 +180,22 @@ function generateProjectileSbuf() {
 	console.log('✔ enemy_projectile.sbuf généré avec succès');
 }
 
+function generateProjectile2Sbuf() {
+	const sourcePath = './data/projectile2.txt';
+	const targetPath = './data/projectile2.sbuf';
 
+	if (fs.existsSync(targetPath)) return;
+
+	const content = fs.readFileSync(sourcePath, 'utf8');
+	const buffer = ScreenBuffer.createFromChars({
+		attr: { color: 'blue', bold: true },
+		transparencyChar: ' ',
+		transparencyType: ScreenBuffer.TRANSPARENCY
+	}, content);
+
+	buffer.saveSync(targetPath);
+	console.log('✔ acteur_projectile.sbuf généré avec succès');
+}
 
 
 function generateWallSbuf() {
@@ -251,7 +266,7 @@ function createBackground() {
 
 	//createBackgroundStars(sprites.background.width * sprites.background.height * 0.004);
 	//createBackgroundTrails(sprites.background.width * sprites.background.height * 0.008);
-	createBackgroundTrails(sprites.background.width * sprites.background.height * 0.02);
+	//createBackgroundTrails(sprites.background.width * sprites.background.height * 0.02);
 }
 
 // apres
@@ -310,11 +325,11 @@ const shoot2 = (act: actor): actor => {
 	const projectileAffichage = ScreenBuffer.loadSync('./data/enemy.sbuf');
 	const projectile = make_actor(
 		{ x: act.location.x + 2, y: act.location.y },
-		"projectile_" + Date.now(),
+		"PROJECTILE_" + Date.now(),
 		projectileAffichage
 
 	);
-	const LIFETIME = 40;
+	const LIFETIME = 250;
 	projectile.actions = {
 		move,
 		/*update: (self) => {
@@ -335,6 +350,48 @@ const shoot2 = (act: actor): actor => {
 	};
 	return projectile;
 };
+
+const shoot_bonus = (n: number): actor => {
+	const bonusAffichage = ScreenBuffer.loadSync('./data/bonus.sbuf');
+	const bonus= make_actor(
+		{ x: viewport.width, y: n },
+		"BONUS_" + Date.now(),
+		bonusAffichage
+
+	);
+	const LIFETIME = 350;
+	bonus.actions = {
+		move,
+		/*update: (self) => {
+			return self.send(self, { key: "move", params: [1, 0] }), self;
+			}*/
+		update: (self: actor) => {
+			const updated = move(self, -1, 0); // avance vers la droite
+			const nextClock = updated.clock + 1;
+
+			// Auto-destruction si temps écoulé
+			if (nextClock >= LIFETIME) {
+				return { ...updated, clock: nextClock, health: -1 };
+			}
+
+			return { ...updated, clock: nextClock };
+		}
+
+	};
+	return bonus;
+};
+
+const spawn_bonus = (world: world) => {
+	const spriteHeight = 1; // adapte si besoin (ou: bonusAffichage.height)
+	const maxY = viewport.height - spriteHeight;
+
+	const randomY = Math.floor(Math.random() * maxY);
+
+	const bonus = shoot_bonus(randomY);
+
+	world.actors.push(bonus);
+};
+
 
 
 const shoot3 = (act: actor): actor => {
@@ -587,7 +644,9 @@ function animate() {
 			});
 
 		}
-
+		if (animationCounter % 105 === 0) {
+		spawn_bonus(wld)	
+		}
 		const message1 = { key: "move", params: [1, 0] };
 		checkCollisions(wld);
 		if (wld.actors[0].health < 0) {
@@ -626,6 +685,7 @@ generateActorSbuf();
 //generateArrowSbuf();
 generateEnemySbuf();
 generateProjectileSbuf();
+generateProjectile2Sbuf();
 generateWallSbuf();
 generateBonusSbuf();
 
