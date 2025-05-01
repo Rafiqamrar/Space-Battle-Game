@@ -643,9 +643,9 @@ function animate() {
 				}
 			});
 
-		};
+		}
 		if (animationCounter % 105 === 0) {
-		spawn_bonus(wld)	
+		spawn_bonus(wld);
 		}
 		const message1 = { key: "move", params: [1, 0] };
 		checkCollisions(wld);
