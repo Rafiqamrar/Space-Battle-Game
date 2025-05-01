@@ -645,7 +645,7 @@ function animate() {
 				}
 			});
 
-		}
+		};
 		if (animationCounter % 105 === 0) {
 		spawn_bonus(wld)	
 		}
