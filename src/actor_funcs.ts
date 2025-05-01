@@ -13,11 +13,6 @@ function make_actor(p: position, name: string, aff?: any): actor {
         location: p,
         mailbox: [],
         actions: { move, collide },
-        /*send: function (target: actor, msg: message) {
-            if (this.actions[msg.key]) {
-               this.actions[msg.key](this, ...msg.params);
-            }
-            },*/
         clock: 0,
         history: {},
         send: send_func,
@@ -27,7 +22,6 @@ function make_actor(p: position, name: string, aff?: any): actor {
     };
     return act;
 }
-//function add_to_mailbox(a: actor, msg: message): actor;
 
 function generate_wall(p: position, aff?: any):actor {
     const wall: actor = {
@@ -38,29 +32,14 @@ function generate_wall(p: position, aff?: any):actor {
         clock: 0,
         history: {},
         send: send_func,
-        health: -1,
+        health: 10000,
         update: update_func,
         affichage: aff
     };
     return wall;
 }
 
-// kayna fct f new_spaceship 7ssn mn hadi
-/*function generate_enemy(p: position, aff?: any):actor {
-    const enemy: actor = {
-        name: "enemy",
-        location: p,
-        mailbox: [],
-        actions: { collide },
-        clock: 0,
-        history: {},
-        send: send_func,
-        health: 10,
-        update: update_func,
-        affichage: aff
-    };
-    return enemy;
-}*/ 
+
 
 /*function generateBonus(x: number, y: number): actor {
     const bonus: actor = {

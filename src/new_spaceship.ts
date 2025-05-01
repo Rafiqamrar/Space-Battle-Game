@@ -59,9 +59,7 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 			spritePath = './data/projectile.sbuf';
 		} else if (actor.name.startsWith("enemy")) {
 			spritePath = './data/enemy.sbuf';
-		} else if (actor.name.startsWith("PROJECTILE")) {
-			spritePath = './data/projectile2.sbuf';
-		}else if (actor.name.startsWith("wall_")) {
+		} else if (actor.name === "wall") {
 			spritePath = './data/wall.sbuf';
 		} else if (actor.name.includes("BONUS") || actor.name.includes("bonus") || actor.name === "pickup") {
 			spritePath = './data/bonus.sbuf';
