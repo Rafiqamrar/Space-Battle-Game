@@ -32,8 +32,8 @@ function checkCollisions(world: world): void {
 							other.send(actor, { key: "collide", params: [10] }); 
 							other.health = -1;
 							collision_checked.add(actor.name);
-						} else if (other.name.includes("bonus")) {
-							other.send(actor, { key: "collide", params: [-10] }); 
+						} else if (other.name.includes("BONUS")) {
+							other.send(actor, { key: "collide", params: [-20] }); 
 							other.health = -1;
 							collision_checked.add(actor.name);
 						} else if (other.name.includes("enemy")) {

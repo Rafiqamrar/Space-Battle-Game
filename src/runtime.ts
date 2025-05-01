@@ -1,5 +1,5 @@
 import { world, actor, position } from "./struct.js";
-import { make_actor, generate_wall, generateBonus} from "./actor_funcs.js";
+import { make_actor, generate_wall, /*generateBonus*/} from "./actor_funcs.js";
 import { position_add, make_projectile} from "./moves.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
@@ -150,8 +150,7 @@ function initRuntime(): world {
     
 
 
-    world.actors.push(generateBonus(140, 10));
-	world.actors.push(generateBonus(140, 14));
+    
     return world;
 }
 
