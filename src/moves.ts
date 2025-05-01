@@ -24,7 +24,7 @@ function pickup(a: actor, amount: number): actor {
 }
 
 function checkPickupConditions(a: actor): actor {
-  if (a.name.includes("projectile")) {
+  //if (a.name.includes("projectile")) {
   if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
       return pickup(a, 30);
   }
@@ -32,10 +32,10 @@ function checkPickupConditions(a: actor): actor {
       return pickup(a, 10);
   }
   return a;
-}
-  else {
-    return a;
-  }
+//}
+  //else {
+  //  return a;
+  //}
 }
 
 
