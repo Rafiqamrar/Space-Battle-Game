@@ -1,10 +1,4 @@
-// import { checkPickupConditions, make_actor } from "./actor_funcs.js";
-// import { position_add } from "./pos_functions.js";
 import { actor, message, position } from "./struct.js";
-// import { runtime_spawn, world } from "./runtime.js";
-// import { ScreenBuffer } from "./new_spaceship.js";
-
-
 
 function position_add(a:position, dx:number, dy:number):position{
   const pos:position = {

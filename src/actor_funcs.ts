@@ -1,13 +1,9 @@
 import { actor, position, message } from "./struct.js";
-// import { position_add } from "./pos_functions.js";
 import { move, update_func, collide, send_func, pickup } from "./moves.js";
 
 
 
-
-////// make_projectile({x: 10, y: 5}, [1, 0], "bullet")
 function make_actor(p: position, name: string, aff?: any): actor {
-    //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
     const act: actor = {
         name: `${name}`,
         location: p,

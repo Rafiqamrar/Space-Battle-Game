@@ -120,25 +120,7 @@ function initRuntime(): world {
             world.actors = world.actors.map(actor => actor.update(actor));
         }
     };
-
-   /* const pos3: position = { x: 1, y: 11 };
-    const actor3: actor = make_actor(pos3, "adam chle7");
-
-    const pos4: position = { x: 120, y: 11 };
-    const actor4: actor = make_actor(pos4, "salah");
-
-    const pos5: position = { x: 150, y: 11 };
-    const actor5: actor = make_actor(pos5, "rafiq");*/
-
-    
-    //world.actors.push(actor3);
-   /* for (let x = 0; x < 100; x++) {
-        world.actors.push(generate_wall({ x, y: 0 }));         
-        world.actors.push(generate_wall({ x, y: 22 }));        
-    }
-
-
-    const bottomY = viewport.height - 3; 
+    /*const bottomY = viewport.height - 3; 
     const wallBottom = generateWall(3, bottomY, 25);
     world.actors.push(...wallBottom);*/
     
@@ -149,7 +131,7 @@ function initRuntime(): world {
         world.actors.push(generateEnemy(x, y));
     }
     for (let i = 0; i < 4; i++) {
-        const x = 10 + i * 20;
+        const x = 40 + i * 20;
         const y = 5 + i * 15;
         world.actors.push(generate_wall({x, y}));
     }

@@ -1,5 +1,3 @@
-
-import { add_actor } from "../src/actor_action" ;
 import { make_actor } from "../src/actor_funcs";
 import { world, actor, position } from "../src/struct";
 import { visualize } from "../src/visualisation";

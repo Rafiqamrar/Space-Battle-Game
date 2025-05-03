@@ -269,23 +269,6 @@ function createBackground() {
 	//createBackgroundTrails(sprites.background.width * sprites.background.height * 0.02);
 }
 
-// apres
-/*function createBackgroundTrails(nTrails: number) {
-	for (let i = 0; i < nTrails; i++) {
-		const x = Math.floor(Math.random() * sprites.background.width);
-		const y = Math.floor(Math.random() * sprites.background.height);
-		const length = 3 + Math.floor(Math.random() * 8);
-
-		for (let j = 0; j < length; j++) {
-			sprites.background.put({
-				x: (x + j) % sprites.background.width,
-				y,
-				attr: { color: 'gray', bgColor: 'black' }
-			}, '-');
-		}
-	}
-}*/
-
 function createBackgroundTrails(nTrails: number) {
 	const starSymbols = ['.', '+', '*', '✦', '✧', '⋆', '•'];
 	const starColors = ['gray', 'white', 'blue', 'magenta', 'cyan'];
