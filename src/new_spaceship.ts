@@ -71,7 +71,6 @@ function fill_sprites(sprites: Record<string, any>, wld: world) {
 		sprites[actor.name].y = actor.location.y;
 
 		actor.affichage = buffer;
-		//console.log(`🎯 Actor: ${actor.name}, Sprite: ${spritePath}`);
 
 	});
 }
@@ -121,26 +120,6 @@ function generateEnemySbuf() {
 	console.log('✔ enemy.sbuf généré avec succès à partir de enemy.txt.');
 }
 
-/*function generateArrowSbuf() {
-	const sourcePath = './data/arrow.txt';
-	const targetPath = './data/arrow.sbuf';
-
-	if (fs.existsSync(targetPath)) {
-		console.log('Fichier arrow.sbuf déjà généré.');
-		return;
-	}
-
-	const content = fs.readFileSync(sourcePath, 'utf8');
-
-	const arrowBuffer = ScreenBuffer.createFromChars({
-		attr: { color: 'cyan', bold: true },
-		transparencyChar: ' ',
-		transparencyType: ScreenBuffer.TRANSPARENCY
-	}, content);
-
-	arrowBuffer.saveSync(targetPath);
-	console.log('✔ arrow.sbuf généré avec succès à partir de arrow.txt.');
-}*/
 
 function generateBonusSbuf() {
 	const sourcePath = './data/bonus.txt';
@@ -407,7 +386,12 @@ const shoot3 = (act: actor): actor => {
 	return projectile;
 };
 
-type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C';
+
+type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C' |
+	'0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'b' | 'p';
+
+
+let currentSnapshotIndex = -1;
 
 function inputs2(key: InputKey) {
 	switch (key) {
@@ -424,15 +408,33 @@ function inputs2(key: InputKey) {
 			wld.actors[0].send(wld.actors[0], { key: "move", params: [-1, 0] });
 			break;
 		case 'v':
-			//	wld.actors[0].send(wld.actors[0], { key: "shoot2", params: [] });
 			wld.actors.push(shoot2(wld.actors[0]));
 			break;
 		case 'q':
 		case 'CTRL_C':
 			terminate();
 			break;
+		case '0': case '1': case '2': case '3': case '4':
+		case '5': case '6': case '7': case '8': case '9':	
+			const stepIndex = parseInt(key, 10);
+			if (stepIndex < stepSnapshots.length) {
+				restoreStep(stepIndex);
+			}
+			break;
+		case 'b': 
+			if (currentStep - 1 >= 0) {
+				restoreStep(currentStep - 1);
+			}
+			break;
+
+		case 'p':
+			paused = false;
+			setTimeout(animate, 50);
+			break;
+			
 	}
 }
+	
 
 
 function nextPosition() {
@@ -454,35 +456,6 @@ function nextPosition2() {
 	});
 }
 
-/*function generateEnemyProjectile(x: number, y: number): actor {
-	return {
-		name: "projectile_" + Date.now(),
-		location: { x, y },
-		health: 1,
-		mailbox: [],
-		clock: 0,
-		history: [],
-		affichage: ScreenBuffer.loadSync('./data/arrow.sbuf'),
-		actions: {
-			update: (self: actor) => {
-				const newX = self.location.x - 1;
-				const newClock = self.clock + 1;
-
-				if (newX < 0 || newClock > 100) {
-					return { ...self, health: -1 };
-				}
-
-				return {
-					...self,
-					location: { ...self.location, x: newX },
-					clock: newClock
-				};
-			}
-		},
-		send: () => {},
-		update: (a) => a.actions.update(a),
-	};
-}*/
 
 function generateEnemyProjectile(x: number, y: number): actor {
 	return make_projectile(
@@ -573,21 +546,14 @@ function draw() {
 		stats.cells, stats.moves, stats.attrs, stats.writes);*/
 	const player = wld.actors[0];
 	const playerHealth = player.health;
-	const gameLevel = 1; // tu peux mettre une variable dynamique si besoin
-
-	//const color = playerHealth < 30 ? 'red' : 'white';
-	//term.bgBlack[color](`❤️ Health: ${playerHealth}   🚀 Level: ${gameLevel}`);
+	const gameLevel = 1; 
 
 	const healthBar = renderHealthBar(playerHealth, 100, 20);
 	term.moveTo(1, 1);
 	term.eraseLine();
 	term.bgBlack.white(`❤️ Health: ${playerHealth} `);
-	term(healthBar); // ✅ Utilise term() pas term.write
+	term(healthBar); 
 	term.bgBlack.white(`   🚀 Level: ${gameLevel}`);
-
-
-
-
 }
 
 let animationCounter = 0;
@@ -604,65 +570,148 @@ function checkNextLevel(world: world) {
 		const width = term.width;
 		const x = Math.floor((width - message.length) / 2);
 
-		term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
+		term.moveTo(x, 5, message); 
 
 		term.styleReset();
 	}
 }
 
 
+
+//let animationCounter = 0;
+
+let paused = false;
+const stepSize = 50;
+const stepSnapshots: actor[][] = [];
+let currentStep = 0;
+
+
+
+function restoreStep(index: number) {
+	if (index >= 0 && index < stepSnapshots.length) {
+		wld.actors = stepSnapshots[index].map(a => ({
+			...a,
+			mailbox: [...a.mailbox],
+			history: Array.isArray(a.history) ? [...a.history] : { ...a.history },
+			location: { ...a.location },
+			send: a.send,
+			update: a.update,
+			actions: a.actions,
+			affichage: a.affichage
+		}));
+		paused = true;
+		currentStep = index;
+		animationCounter = index * stepSize + 1;
+	}
+}
+
+
+
 function animate() {
 	const hasEnemy = wld.actors.some(actor => actor.name.startsWith('enemy'));
+
 	if (hasEnemy) {
+
 		draw();
 
-		wld.actors[1].send(wld.actors[2], { key: "move", params: [0, 1] });
 
+		// Mouvement automatique de l’acteur 1 vers acteur 2
+		if (wld.actors[1] && wld.actors[2]) {
+			wld.actors[1].send(wld.actors[2], { key: "move", params: [0, 1] });
+		}
+
+		// Tir des ennemis
 		if (animationCounter % 10 === 0) {
-			//wld.actors.push(shoot3(wld.actors[2]));
 			wld.actors.forEach(actor => {
 				if (actor.name.startsWith("enemy")) {
 					wld.actors.push(shoot3(actor));
 				}
 			});
+		}
 
-		}
+		// Apparition bonus
 		if (animationCounter % 105 === 0) {
-		spawn_bonus(wld);
+			spawn_bonus(wld);
 		}
-		const message1 = { key: "move", params: [1, 0] };
+
 		checkCollisions(wld);
+
+		// Si le joueur est mort
 		if (wld.actors[0].health < 0) {
 			terminate();
+			return;
 		}
+
+		// Mise à jour des acteurs
 		wld.actors = wld.actors.filter(actor => actor.health > 0);
-		// wld.actors = wld.actors.filter(actor => actor.clock < 147);
 		wld.actors = wld.actors.map(actor => actor.update(actor));
 		nextPosition();
 		nextPosition2();
+
+
+
+		for (let i = 0; i < stepSnapshots.length; i++) {
+			term.moveTo(25 + i * 4, 2);
+			if (i === currentStep) {
+				term.bgWhite.black(` ${i} `);
+			} else {
+				term.bgBlack.green(` ${i} `);
+			}
+		}
+
+		term.moveTo(1, 3);
+		if (paused) {
+			term.bgBlack.yellow(`Pause à l'étape ${currentStep} (tick ${animationCounter - 1}) – [p] pour reprendre`);
+		} else {
+			term.bgBlack.cyan(`Tick : ${animationCounter - 1} | Étape : ${currentStep}`);
+		}
+
+
+		// Fin si plus qu'un acteur
 		if (wld.actors.length === 1) {
 			terminate();
+			return;
 		}
 
 		animationCounter++;
-	}
-	else {
+
+		if (animationCounter % stepSize === 1) { 
+			const snapshot = wld.actors.map(a => ({
+				...a,
+				mailbox: [...a.mailbox],
+				history: Array.isArray(a.history) ? [...a.history] : { ...a.history },
+				location: { ...a.location },
+				send: a.send,
+				update: a.update,
+				actions: a.actions,
+				affichage: a.affichage
+			}));
+			stepSnapshots.push(snapshot);
+			currentStep = stepSnapshots.length - 1;
+		}
+
+
+		if (!paused) {
+			setTimeout(animate, 50);
+		}
+		
+		//setTimeout(animate, 50);
+	} else {
+		// Affichage passage de niveau
 		term.clear();
 		term.bgBlack();
 		term.white();
 		term.bold();
-
-		const message = '=== TOUT LES ENNEMIS SONT MORT,PASSAGE AU NIVEAU SUIVANT ===';
+		const message = '=== TOUS LES ENNEMIS SONT MORTS, PASSAGE AU NIVEAU SUIVANT ===';
 		const width = term.width;
 		const x = Math.floor((width - message.length) / 2);
-
-		term.moveTo(x, 5, message); // Affiche à la ligne 5 par exemple
-
+		term.moveTo(x, 5, message);
 		term.styleReset();
 		terminate();
 	}
-	setTimeout(animate, 50);
 }
+
+
 
 generateActorSbuf();
 //generateArrowSbuf();
@@ -693,6 +742,7 @@ const pos0: position = { x: 5, y: 15 };
 const actor0: actor = make_actor(pos0, "PLAYER");
 actor0.affichage = playerAffichage;
 wld.actors.unshift(actor0); // à mettre dans la position 0 du tableau, et arreter le jeu des qu'il est mort
+
 
 
 init(() => {
