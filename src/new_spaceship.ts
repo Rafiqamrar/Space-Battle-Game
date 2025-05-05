@@ -599,11 +599,14 @@ function restoreStep(index: number) {
 			actions: a.actions,
 			affichage: a.affichage
 		}));
+
 		paused = true;
 		currentStep = index;
+		stepSnapshots.splice(index + 1);
 		animationCounter = index * stepSize + 1;
 	}
 }
+
 
 
 
