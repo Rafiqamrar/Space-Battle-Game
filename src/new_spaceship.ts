@@ -391,7 +391,7 @@ type InputKey = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | 'v' | 'q' | 'CTRL_C' |
 	'0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'b' | 'p';
 
 
-let currentSnapshotIndex = -1;
+const currentSnapshotIndex = -1;
 
 function inputs2(key: InputKey) {
 	switch (key) {
