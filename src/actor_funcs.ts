@@ -1,23 +1,14 @@
 import { actor, position, message } from "./struct.js";
-// import { position_add } from "./pos_functions.js";
 import { move, update_func, collide, send_func, pickup } from "./moves.js";
 
 
 
-
-////// make_projectile({x: 10, y: 5}, [1, 0], "bullet")
 function make_actor(p: position, name: string, aff?: any): actor {
-    //À chaque tick, l’acteur crée un projectile juste à côté de lui (à droite), qui avance automatiquement. Ce projectile est ajouté au monde(world) et sera visible au tick suivant.
     const act: actor = {
         name: `${name}`,
         location: p,
         mailbox: [],
         actions: { move, collide },
-        /*send: function (target: actor, msg: message) {
-            if (this.actions[msg.key]) {
-               this.actions[msg.key](this, ...msg.params);
-            }
-            },*/
         clock: 0,
         history: {},
         send: send_func,
@@ -27,7 +18,6 @@ function make_actor(p: position, name: string, aff?: any): actor {
     };
     return act;
 }
-//function add_to_mailbox(a: actor, msg: message): actor;
 
 function generate_wall(p: position, aff?: any):actor {
     const wall: actor = {
@@ -38,37 +28,33 @@ function generate_wall(p: position, aff?: any):actor {
         clock: 0,
         history: {},
         send: send_func,
-        health: -1,
+        health: 10000,
         update: update_func,
         affichage: aff
     };
     return wall;
 }
 
-// kayna fct f new_spaceship 7ssn mn hadi
-/*function generate_enemy(p: position, aff?: any):actor {
-    const enemy: actor = {
-        name: "enemy",
-        location: p,
-        mailbox: [],
-        actions: { collide },
-        clock: 0,
-        history: {},
-        send: send_func,
-        health: 10,
-        update: update_func,
-        affichage: aff
-    };
-    return enemy;
-}*/ 
 
-function generateBonus(x: number, y: number): actor {
+
+/*function generateBonus(x: number, y: number): actor {
     const bonus: actor = {
 		name: "❤️ bonus",
 		location: { x, y },
 		health: 1,
 		mailbox: [],
-		actions: {},
+		actions : {
+            move,
+           
+            update: (self:actor) => {
+                const updated = move(self, -1, 0); // avance vers la droite
+                const nextClock = updated.clock + 1;
+    
+                // Auto-destruction si temps écoulé
+    
+                return { ...updated, clock: nextClock };
+            }
+        },
 		send: send_func,
 		update: update_func,
 		clock: 0,
@@ -76,7 +62,7 @@ function generateBonus(x: number, y: number): actor {
 		affichage: null
       };
 	return bonus;
-}
+}*/
 
 /*function generateBonus(x: number, y: number): actor {
 	const bonus = {} as actor; 
@@ -117,6 +103,6 @@ function update_actor_position(a: actor, p: position): actor {
 }
 
 
-export { make_actor, update_actor_position, generate_wall, generateBonus};
+export { make_actor, update_actor_position, generate_wall, /*generateBonus*/};
 
 

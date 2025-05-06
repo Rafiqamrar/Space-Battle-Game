@@ -1,10 +1,4 @@
-// import { checkPickupConditions, make_actor } from "./actor_funcs.js";
-// import { position_add } from "./pos_functions.js";
 import { actor, message, position } from "./struct.js";
-// import { runtime_spawn, world } from "./runtime.js";
-// import { ScreenBuffer } from "./new_spaceship.js";
-
-
 
 function position_add(a:position, dx:number, dy:number):position{
   const pos:position = {
@@ -24,7 +18,7 @@ function pickup(a: actor, amount: number): actor {
 }
 
 function checkPickupConditions(a: actor): actor {
-  if (a.name.includes("projectile")) {
+  //if (a.name.includes("projectile")) {
   if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
       return pickup(a, 30);
   }
@@ -32,19 +26,16 @@ function checkPickupConditions(a: actor): actor {
       return pickup(a, 10);
   }
   return a;
-}
-  else {
-    return a;
-  }
+//}
+  //else {
+  //  return a;
+  //}
 }
 
 
 const collide = (actor: actor, damage: number) => {
   const newAct: actor = actor;
   newAct.health -= damage;
-  if (newAct.health <= 0) {
-    console.log("Actor has died.");
-  }
   return newAct;
 };
 
@@ -133,10 +124,6 @@ function detect_collisions(actors: actor[]): string[] {
       collided.add(positions[key]);
     } else {
       positions[key] = actor.name;
-    }
-    function pickup(a: actor, amount: number): actor {
-      const newHealth = Math.min(200, a.health + amount);
-      return { ...a, health: newHealth };
     }
   });
 

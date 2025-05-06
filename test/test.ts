@@ -1,5 +1,3 @@
-
-import { add_actor } from "../src/actor_action" ;
 import { make_actor } from "../src/actor_funcs";
 import { world, actor, position } from "../src/struct";
 import { visualize } from "../src/visualisation";
@@ -95,7 +93,7 @@ test('actor health decreases after collision', () => {
     expect(updatedActor1.health).toBe(130); // Devrait être 130 (100 + 30)
     const actor2: actor = {
         name: "actor2",
-        location: { x: 3, y: 4 }, 
+        location: { x: 8, y: 4 }, 
         mailbox: [],
         actions: {},
         clock: 0,
