@@ -1,3 +1,102 @@
-\section{Part} 
+\section{Mise en place du retour dans le temps}
 \label{sec:part-khaoula}
-grgrg
+
+
+Tout au long de la partie, le joueur accumule ou perd des points en fonction de ses actions: il peut gagner des points en récupérant des bonus, mais en perdre en entrant en collision avec des projectiles ennemis ou avec des murs. Dans certains cas, une mauvaise décision peut même le conduire à perdre l’ensemble de ses points. La fonctionnalité de retour dans le temps lui offre alors une seconde chance.
+\subsection{ Sauvegarde des snapshots}
+En s'appuyant sur la logique de la mémorisation des états du jeu, l'acteur a le pouvoir de corriger une erreur stratégique, éviter un danger, ou de repenser son déplacement à partir d’un état antérieur. En s’appuyant sur les états sauvegardés du passé, le joueur peut ainsi revenir à un moment précis du jeu, mieux anticiper les événements, et adopter une trajectoire plus avantageuse. C'est pourqoui on avait besoin d'un nouveau paramétre dans la structure du joueur
+\begin{center}
+    \begin{lstlisting}
+        history: { [key: number]: message[] };
+    \end{lstlisting}
+\end{center}
+%\vspace{0.5cm}
+\noindent
+%\textbf{Explication du champ \texttt{history} :}
+\begin{itemize}
+    \item \texttt{history} : une structure utilisée pour enregistrer les messages reçus dans le temps.
+    \item \texttt{key: number} : représente une \emph{période}, c’est-à-dire un nombre précis des ticks.
+    \item \texttt{message[]} : un tableau contenant tous les messages reçus par l’acteur à ce tick.
+\end{itemize}
+Ce paramètre nous a permis de sauvegarder l'ensemble des états intermédiaires d’un acteur en mémorisant les messages qu’il a reçus à chaque tick. Grâce à cela, nous avons pu implémenter la fonction \texttt{\textcolor{blue}{restoreSnapshot(index: number)}}\footnote{Le paramètre index représente la période à restaurer} qui restaure l'état du jeu à une période antérieure en copiant tous les acteurs, leur position, leur boîte aux lettres et leur historique à partir d’un snapshot\footnote{Copie de l'état des acteurs à un instant donné} stocké.
+
+Initialement, nous avions tenté de sauvegarder et restaurer les états à chaque tick, en utilisant un \texttt{\textcolor{blue}{setTimeout}} de 50 ms entre chaque tick. Cependant, cette fréquence rendait l’animation trop rapide pour que l’utilisateur puisse bien remarquer les changements à l’écran. En augmentant ce délai à 200 ms, l’affichage devenait trop lent, ce qui nuisait à la fluidité du jeu.
+
+Pour résoudre cela, nous avons introduit la notion de \textbf{périodes}, qui regroupent chacune un ensemble de 50 ticks. À chaque début de période, nous sauvegardons un snapshot global du monde. Cela permet à l'utilisateur de revenir dans le temps non pas à n'importe quel tick, mais à des étapes clés : le début de chaque période. Si, par exemple, l'utilisateur se trouve à la période 7 et souhaite revenir à la période 4, alors le jeu est restauré dans l’état exact où il était au tout début de la période 4, permettant ainsi une navigation temporelle efficace et performante sans sacrifier la jouabilité.
+\vspace{2cm}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[node distance=2cm, font=\large]
+
+    \tikzstyle{period} = [rectangle, draw=black, fill=blue!20, text centered, minimum height=1cm, minimum width=2.5cm]
+    \tikzstyle{player} = [circle, draw=black, fill=red!30, text centered, minimum size=1cm]
+    \tikzstyle{arrow} = [thick,->,>=stealth]
+    \tikzstyle{healthbar} = [rectangle, draw=black, fill=orange!60, minimum height=0.5cm, minimum width=2.5cm] 
+    \node (p1) [period] {P1};
+    \node (p2) [period, right of=p1] {P2};
+    \node (p3) [period, right of=p2] {P3};
+    \node (p4) [period, right of=p3] {P4};
+    \node (p5) [period, right of=p4] {P5};
+    \node (p6) [period, right of=p5] {P6};
+    \node (p7) [period, right of=p6] {P7};
+
+    \node (player) [player, below of=p7] {Joueur};
+
+    \node at (player) [below=0.5cm, healthbar] {};
+
+    \node at (p4.south) [below=0.5cm] {Premier tick};
+
+    \draw [arrow] (player) -- (p7);
+    \draw [arrow] (p7) -- (p6);
+    \draw [arrow] (p6) -- (p5);
+    \draw [arrow] (p5) -- (p4);
+    \draw [arrow, dashed] (p4) -- (player);
+
+    \node at (3,-4) {\textbf{état du joueur dans la période 7}};
+
+    \node at (3,-4.5) {Points de vie dans cette période: \textbf{30 HP}};
+
+    \draw[decorate,decoration={brace,mirror,amplitude=10pt,raise=2pt}] (p4.north west) -- (p4.north east) node[midway,xshift=0.4cm,above] {Période 4 sélectionnée};
+
+\end{tikzpicture}
+
+\vspace{1cm}
+
+\begin{tikzpicture}[node distance=2cm, font=\large]
+
+    \tikzstyle{period} = [rectangle, draw=black, fill=blue!20, text centered, minimum height=1cm, minimum width=2.5cm]
+    \tikzstyle{player} = [circle, draw=black, fill=red!30, text centered, minimum size=1cm]
+    \tikzstyle{arrow} = [thick,->,>=stealth]
+    \tikzstyle{healthbar} = [rectangle, draw=black, fill=green!60, minimum height=0.5cm, minimum width=2.5cm] 
+    
+    \node (p1) [period] {P1};
+    \node (p2) [period, right of=p1] {P2};
+    \node (p3) [period, right of=p2] {P3};
+    \node (p4) [period, right of=p3] {P4};
+    \node (p5) [period, right of=p4] {P5};
+    \node (p6) [period, right of=p5] {P6};
+    \node (p7) [period, right of=p6] {P7};
+
+    \node (player) [player, below of=p4] {Joueur};
+
+    \node at (player) [below=0.5cm, healthbar] {};
+
+    \draw [arrow] (player) -- (p7);
+    \draw [arrow] (p7) -- (p6);
+    \draw [arrow] (p6) -- (p5);
+    \draw [arrow] (p5) -- (p4);
+    \draw [arrow, dashed] (p4) -- (player);
+
+    \node at (3,-4) {\textbf{Restauration de l'état de la période 4 (Premier tick)}};
+
+    \node at (3,-4.5) {Points de vie restaurés: \textbf{60 HP}};
+
+    \draw[decorate,decoration={brace,mirror,amplitude=10pt,raise=2pt}] (p4.north west) -- (p4.north east) node[midway,xshift=0.4cm,above] {Période 4 restaurée};
+
+\end{tikzpicture}
+\caption{Restauration de l'état du joueur lors du retour à une période antérieure.}
+\label{fig:restore_state}
+\end{figure}
+
+\noindent \textbf{Explication :} Ce schéma montre comment un joueur peut restaurer son état à un moment précis du jeu en sélectionnant une période antérieure. La période 4 est sélectionnée, et l'état du joueur, y compris ses points de vie (par exemple 30 HP), est restauré au premier tick de cette période.

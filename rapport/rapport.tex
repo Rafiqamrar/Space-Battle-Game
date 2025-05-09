@@ -1,18 +1,35 @@
 \documentclass[a4paper,12pt]{article}
 \usepackage[utf8]{inputenc}
-\usepackage[french]{babel}
-\usepackage{microtype}
+%\usepackage[french]{babel}
 \usepackage{graphicx}
-\DeclareGraphicsExtensions{.png,.jpg,.jpeg,.pdf}
 \usepackage{geometry}
 \usepackage{titling}
 \usepackage{color}
-%\usepackage{setspace}
+\usepackage{setspace}
 \usepackage{fancyhdr}
 \usepackage{tcolorbox}
 \usepackage{lmodern}
 \usepackage{url}
 \tcbuselibrary{skins, breakable}
+\usepackage{listings}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\usetikzlibrary{shapes.geometric, arrows, decorations.pathreplacing}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    frame=single,
+    backgroundcolor=\color{blue!5}, 
+    rulecolor=\color{blue!50},      
+    breaklines=true,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{red!70!black},
+}
 
 \geometry{margin=2.5cm}
 \setlength{\droptitle}{-5cm}
@@ -25,6 +42,8 @@
 
     {\Huge \textbf{Rapport de projet Actor game}}\\[0.4cm]
     {\LARGE \textit{ASCII Battle} – Jeu en terminal}\\[0.5cm]
+    
+    \includegraphics[width=0.30\textwidth]{photoJs.png}\\[1cm]  
     
     \rule{\textwidth}{0.4pt}\\[0.5cm]
     
@@ -43,17 +62,17 @@
 \end{tcolorbox}
     
     \vspace{1cm}
-    \includegraphics[width=0.30\textwidth]{photoJs.png}\\[0.3cm]
-   % {\small Illustration d’un jeu en ASCII avec acteurs, projectiles et murs}
 \end{center}
+
 \newpage
-\vfill
-\begin{center}
-    \begin{minipage}{0.8\textwidth}
-        \small
-       % \textbf{Crédit image :} Le lien de l’image utilisée en page de garde est: \texttt{\url{https://www.alamyimages.fr/photos-images/retro-arcade-8-bit-video-game-fire.html?sortBy=relevant}}
-    \end{minipage}
-\end{center}
+
+
+%%%%%%%%%%%%%%%% Main part %%%%%%%%%%%%%%%%
+\input{chapters/part-khaoula.tex}
+\input{chapters/part-dina.tex}
+\input{chapters/part-salah.tex}
+\input{chapters/part-rafiq.tex}
+\input{chapters/part-chle7.tex}
 
 \vspace{1.5cm}
 \begin{tcolorbox}[
@@ -70,11 +89,5 @@ Le lien de l’image utilisée en page de garde est :
 \url{https://www.alamyimages.fr/photos-images/retro-arcade-8-bit-video-game-fire.html?sortBy=relevant}
 \end{tcolorbox}
 
-%%%%%%%%%%%%%%%% Main part %%%%%%%%%%%%%%%%
-\input{chapters/part-khaoula.tex}
-\input{chapters/part-dina.tex}
-\input{chapters/part-salah.tex}
-\input{chapters/part-rafiq.tex}
-\input{chapters/part-chle7.tex}
 
 \end{document}
