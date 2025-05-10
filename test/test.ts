@@ -1,7 +1,8 @@
 import * as A from "../src/actor_funcs";
+import * as B from "../src/moves";
 import { world, actor, position } from "../src/struct";
 import { visualize } from "../src/visualisation";
-import {move, update_func, collide, send_func , pickup, checkPickupConditions} from "../src/moves";
+//import {move, update_func, collide, send_func , pickup, checkPickupConditions} from "../src/moves";
 /*const world1: world = {
     actors: [],
     tick: () => {
@@ -62,13 +63,13 @@ test('make_actor crée un acteur avec les bonnes propriétés', () => {
     const act = A.make_actor(pos, name, aff);
     act.health = 180;
   
-    const act1 = pickup(act, 10);
+    const act1 = B.pickup(act, 10);
     expect(act1.health).toBe(190);
   
-    const act2 = pickup(act, 50);
+    const act2 = B.pickup(act, 50);
     expect(act2.health).toBe(200); // Ne dépasse pas le maximum
   
-    const act3 = pickup(act, 0);
+    const act3 = B.pickup(act, 0);
     expect(act3.health).toBe(180);
   });
 
@@ -78,7 +79,7 @@ test('move actor by dx and dy', () => {
     const pos: position = { x: 5, y: 3 };
     const actor = A.make_actor(pos, "lola 1");
   
-    const movedActor = move(actor, 3, 4);  // Déplace l'acteur de (3, 4)
+    const movedActor = B.move(actor, 3, 4);  // Déplace l'acteur de (3, 4)
   
     // Vérifie que la position a été mise à jour correctement
     expect(movedActor.location.x).toBe(8);
@@ -92,7 +93,7 @@ test('actor health decreases after collision', () => {
     const pos: position = { x: 5, y: 3 };
     const actor = A.make_actor(pos, "lola 1");
   
-    const damagedActor = collide(actor, 30);  // L'acteur subit 30 points de dégâts
+    const damagedActor = B.collide(actor, 30);  // L'acteur subit 30 points de dégâts
   
     // Vérifie que la santé a été réduite
     expect(damagedActor.health).toBe(70);  // La santé initiale était 100, donc 100 - 30 = 70
@@ -114,7 +115,7 @@ test('actor health decreases after collision', () => {
         update: (a) => a,
         affichage: null
     };
-    const updatedActor1 = checkPickupConditions(actor1);
+    const updatedActor1 = B.checkPickupConditions(actor1);
     expect(updatedActor1.health).toBe(130); // Devrait être 130 (100 + 30)
     const actor2: actor = {
         name: "actor2",
@@ -128,7 +129,7 @@ test('actor health decreases after collision', () => {
         update: (a) => a,
         affichage: null
     };
-    const updatedActor2 = checkPickupConditions(actor2);
+    const updatedActor2 = B.checkPickupConditions(actor2);
     expect(updatedActor2.health).toBe(14); // Devrait être 14 (4 + 10)
     const actor3: actor = {
         name: "actor3",
@@ -142,34 +143,100 @@ test('actor health decreases after collision', () => {
         update: (a) => a,
         affichage: null
     };
-    const updatedActor3 = checkPickupConditions(actor3);
+    const updatedActor3 = B.checkPickupConditions(actor3);
     expect(updatedActor3.health).toBe(6); // La santé reste la même
 });
-
-
-
-
-  const world1: world = {
-    actors: [],
-    tick: () => {
-        console.log('World tick simulated.');
-        world1.actors.forEach(actor => {
-            const message = { key: "tick", params: [] }; 
-           // actor.mailbox.push(message); 
-        });
-    }
-};
-
-
-/*test('shoot creates a projectile', () => {
-    const pos: position = { x: 5, y: 3 };
-    const actor = make_actor(pos, "lola 1");
+test('update_func traite les messages move et collide', () => {
+    const pos = { x: 0, y: 0 };
   
-    const initialActorsCount = world1.actors.length;
+    const act = {
+      name: 'hero',
+      location: pos,
+      mailbox: [
+        { key: 'move', params: [2, 3] },
+        { key: 'collide', params: [20] }
+      ],
+      actions: {
+        move: B.move,
+        collide: B.collide
+      },
+      clock: 0,
+      history: {},
+      send: () => {},
+      health: 100,
+      update: B.update_func,
+      affichage: null
+    };
   
-    // Appelle la fonction shoot
-    shoot(actor, 1, 0);  // Crée un projectile
+    const updated = B.update_func(act);
   
-    // Vérifie si le projectile a été ajouté au monde (vérifie que la fonction spawn a bien été appelée)
-    expect(world1.actors.length).toBe(initialActorsCount + 1); // On s'attend à ce qu'il y ait un projectile en plus
-  });*/
+    expect(updated.location).toEqual({ x: 2, y: 3 }); // move appliqué
+    expect(updated.health).toBe(80);                  // collide appliqué
+    expect(updated.clock).toBe(1);                    // horloge +1
+    expect(updated.mailbox).toEqual([]);              // mailbox vidée
+    expect(updated.history[0]).toEqual(act.mailbox);  // historique correct
+  });
+
+  test('send_func ajoute un message à la mailbox de l’acteur', () => {
+    const act = {
+      name: 'test',
+      location: { x: 0, y: 0 },
+      mailbox: [],
+      actions: {},
+      clock: 0,
+      history: {},
+      send: B.send_func,
+      health: 100,
+      update: B.update_func,
+      affichage: null
+    };
+  
+    const msg = { key: 'move', params: [1, 2] };
+  
+    B.send_func(act, msg);
+  
+    expect(act.mailbox).toEqual([msg]); // Le message a bien été ajouté
+  });
+
+
+test('detect_collisions retourne les noms des acteurs en collision', () => {
+    const actors = [
+      { name: 'A', location: { x: 1, y: 2 }, mailbox: [], actions: {}, clock: 0, history: {}, send: B.send_func, health: 100, update: B.update_func, affichage: null },
+      { name: 'B', location: { x: 3, y: 4 }, mailbox: [], actions: {}, clock: 0, history: {}, send: B.send_func, health: 100, update: B.update_func, affichage: null },
+      { name: 'C', location: { x: 1, y: 2 }, mailbox: [], actions: {}, clock: 0, history: {}, send: B.send_func, health: 100, update: B.update_func, affichage: null }
+    ];
+  
+    const result = B.detect_collisions(actors);
+  
+    expect(result.sort()).toEqual(['A', 'C'].sort()); // Collision entre A et C
+  });
+
+  test('make_projectile crée un projectile qui se déplace et meurt après expiration', () => {
+    const proj = B.make_projectile({ x: 0, y: 0 }, [1, 0], "p", 2);
+  
+    const p1 = proj.actions.tick(proj);
+    expect(p1.location).toEqual({ x: 1, y: 0 });
+    expect(p1.clock).toBe(1);
+    expect(p1.health).toBe(1);
+  
+    const p2 = proj.actions.tick(p1);
+    expect(p2.location).toEqual({ x: 2, y: 0 });
+    expect(p2.clock).toBe(2);
+    expect(p2.health).toBe(1);
+  
+    const p3 = proj.actions.tick(p2);
+    expect(p3.health).toBe(-1); // mort après dépassement du lifetime
+  });
+
+  test('generate_wall crée un mur avec les bonnes propriétés', () => {
+    const pos = { x: 5, y: 5 };
+    const wall = A.generate_wall(pos);
+  
+    expect(wall.name).toBe("wall");
+    expect(wall.location).toEqual(pos);
+    expect(wall.health).toBe(10000);
+    expect(wall.mailbox).toEqual([]);
+    expect(wall.actions).toEqual({});
+    expect(typeof wall.update).toBe("function");
+    expect(typeof wall.send).toBe("function");
+  });
