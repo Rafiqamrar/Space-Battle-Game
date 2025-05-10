@@ -1,4 +1,4 @@
-import { make_actor } from "../src/actor_funcs";
+import * as A from "../src/actor_funcs";
 import { world, actor, position } from "../src/struct";
 import { visualize } from "../src/visualisation";
 import {move, update_func, collide, send_func , pickup, checkPickupConditions} from "../src/moves";
@@ -36,23 +36,47 @@ test_add_actor();*/
 
 
 
-test('create actor with correct position and name', () => {
-  const pos: position = { x: 5, y: 3 };
-  const actor = make_actor(pos, "lola 1");
+test('make_actor crée un acteur avec les bonnes propriétés', () => {
+    const pos = { x: 5, y: 3 };
+    const name = 'lola 1';
+    const aff = { sprite: '*' };
+  
+    const actor = A.make_actor(pos, name, aff);
+  
+    expect(actor.name).toBe('lola 1');
+    expect(actor.location).toEqual(pos);
+    expect(actor.mailbox).toEqual([]);
+    expect(actor.clock).toBe(0);
+    expect(actor.health).toBe(100);
+    expect(actor.affichage).toBe(aff);
+    expect(typeof actor.send).toBe('function');
+    expect(typeof actor.update).toBe('function');
+    expect(typeof actor.actions.move).toBe('function');
+    expect(typeof actor.actions.collide).toBe('function');
+  });
 
-  // Vérifie le nom de l'acteur
-  expect(actor.name).toBe("lola 1");
-
-  // Vérifie la position de l'acteur
-  expect(actor.location.x).toBe(5);
-  expect(actor.location.y).toBe(3);
-});
+  test('pickup augmente la santé sans dépasser 200', () => {
+    const pos = { x: 5, y: 3 };
+    const name = 'lola 1';
+    const aff = { sprite: '*' };
+    const act = A.make_actor(pos, name, aff);
+    act.health = 180;
+  
+    const act1 = pickup(act, 10);
+    expect(act1.health).toBe(190);
+  
+    const act2 = pickup(act, 50);
+    expect(act2.health).toBe(200); // Ne dépasse pas le maximum
+  
+    const act3 = pickup(act, 0);
+    expect(act3.health).toBe(180);
+  });
 
 
 
 test('move actor by dx and dy', () => {
     const pos: position = { x: 5, y: 3 };
-    const actor = make_actor(pos, "lola 1");
+    const actor = A.make_actor(pos, "lola 1");
   
     const movedActor = move(actor, 3, 4);  // Déplace l'acteur de (3, 4)
   
@@ -60,12 +84,13 @@ test('move actor by dx and dy', () => {
     expect(movedActor.location.x).toBe(8);
     expect(movedActor.location.y).toBe(7);
   });
+  
 
 
 
 test('actor health decreases after collision', () => {
     const pos: position = { x: 5, y: 3 };
-    const actor = make_actor(pos, "lola 1");
+    const actor = A.make_actor(pos, "lola 1");
   
     const damagedActor = collide(actor, 30);  // L'acteur subit 30 points de dégâts
   
