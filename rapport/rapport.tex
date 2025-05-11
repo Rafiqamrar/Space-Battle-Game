@@ -19,6 +19,8 @@
 \usepackage{hyperref}
 
 \usetikzlibrary{shapes.geometric, arrows, decorations.pathreplacing}
+\usepackage{colortbl}
+\definecolor{lightgray}{rgb}{0.9, 0.9, 0.9}
 
 \lstset{
     basicstyle=\ttfamily\small,
@@ -51,6 +53,7 @@
     {\large Année universitaire 2024–2025}\\[1cm]
     {\normalsize Encadrant : \textbf{HILAIRE Thibault}}\\
     {\normalsize Responsable : \textbf{RENAULT David}}\\[1cm]
+    {\normalsize Date : \textbf{16 mai 2025}}\\[1cm]
 
     \begin{tcolorbox}[colback=gray!10, colframe=black!50, width=0.9\textwidth, boxrule=0.5pt, sharp corners]
     \centering
@@ -66,6 +69,10 @@
 
 \newpage
 
+\tableofcontents
+
+\newpage
+
 
 %%%%%%%%%%%%%%%% Main part %%%%%%%%%%%%%%%%
 \input{chapters/part-khaoula.tex}
@@ -74,6 +81,7 @@
 \input{chapters/part-rafiq.tex}
 \input{chapters/part-chle7.tex}
 
+\newpage
 \vspace{1.5cm}
 \begin{tcolorbox}[
     title=Références,
@@ -85,9 +93,15 @@
     breakable,
     boxrule=0.5pt
 ]
-Le lien de l’image utilisée en page de garde est : 
-\url{https://www.alamyimages.fr/photos-images/retro-arcade-8-bit-video-game-fire.html?sortBy=relevant}
+\begin{itemize}
+    \item Le lien de l’image utilisée en page de garde : \url{https://www.alamyimages.fr/photos-images/retro-arcade-8-bit-video-game-fire.html?sortBy=relevant}
+   % \vspace{0.3cm}
+    \item Référence de l'étude sur la durée optimale de perception: \url{https://www.pubnub.com/blog/how-fast-is-realtime-human-perception-and-technology/}
+\end{itemize}
 \end{tcolorbox}
+
+
+\end{document}
 
 
 \end{document}

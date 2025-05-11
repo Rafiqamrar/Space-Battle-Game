@@ -581,7 +581,7 @@ function checkNextLevel(world: world) {
 //let animationCounter = 0;
 
 let paused = false;
-const stepSize = 50;
+const stepSize = 37;
 const stepSnapshots: actor[][] = [];
 let currentStep = 0;
 
