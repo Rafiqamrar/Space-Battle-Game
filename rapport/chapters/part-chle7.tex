@@ -1,3 +1,65 @@
-\section{Part} 
-\label{sec:part-chle7}
-fgfhd
+\section{Modèle d’acteurs}
+\subsection{Structure d’un acteur}
+
+Dans notre moteur de jeu, un \textit{acteur} est une entité autonome modélisée par une structure explicite, définie comme suit :
+
+\begin{verbatim}
+type actor = {
+  name: string;
+  location: position; // Position spatiale (x, y)
+  send: (target: actor, message: message) => void;
+  actions: {
+    [key: string]: (a: actor, ...rest: any) => actor;
+  };
+  mailbox: message[];
+  history: { [key: number]: message[] };
+  health: number;
+  clock: number; // Temps local
+  update: (actor: actor) => actor;
+  affichage: any;
+}
+\end{verbatim}
+
+Chaque acteur possède ainsi :
+\begin{itemize}
+  \item une identité et une position dans le monde ;
+  \item un système de messagerie composé d'une \texttt{mailbox} et d'une fonction \texttt{send} pour interagir avec les autres acteurs ;
+  \item un ensemble d’\texttt{actions} mappées sur des types de messages, qui permettent de modifier son état ;
+  \item une \texttt{history} enregistrant tous les messages reçus par tick ;
+  \item des états internes comme \texttt{health} (points de vie) et \texttt{clock} (temps local) ;
+  \item une fonction \texttt{update} qui définit son comportement au fil du temps ;
+  \item un champ \texttt{affichage} utilisé pour sa représentation graphique dans le terminal.
+\end{itemize}
+
+\subsection{Fonctionnement transactionnel}
+
+Le système repose sur un modèle transactionnel, où chaque acteur évolue de manière déterministe et isolée à chaque \textit{tick} (unité de temps globale du jeu).
+
+\paragraph{Cycle de traitement à chaque tick :}
+\begin{enumerate}
+  \item \textbf{Collecte des messages} : chaque acteur accumule dans sa \texttt{mailbox} les messages reçus depuis le tick précédent via la fonction \texttt{send}.
+  
+  \item \textbf{Traitement des messages} : à l’appel de la fonction \texttt{update(actor)}, tous les messages sont analysés :
+  \begin{itemize}
+    \item Le type de message est identifié ;
+    \item Si une action correspondante existe dans \texttt{actions}, elle est exécutée ;
+    \item Chaque action retourne un acteur mis à jour fonctionnellement, sans mutation directe.
+  \end{itemize}
+  
+  \item \textbf{Nettoyage et mise à jour} :
+  \begin{itemize}
+    \item La \texttt{mailbox} est vidée ;
+    \item Les messages traités sont stockés dans \texttt{history[clock]} ;
+    \item L’attribut \texttt{clock} est incrémenté.
+  \end{itemize}
+  
+  \item \textbf{Retour de l’acteur} : la fonction \texttt{update} retourne un nouvel acteur, propre et prêt pour le tick suivant.
+\end{enumerate}
+
+\paragraph{Avantages du modèle :}
+\begin{itemize}
+  \item \textbf{Isolation} : les traitements sont indépendants, sans effets de bord non maîtrisés.
+  \item \textbf{Déterminisme} : les évolutions sont prévisibles et testables.
+  \item \textbf{Extensibilité} : l’ajout de nouveaux comportements est localisé à la table \texttt{actions}.
+  \item \textbf{Interopérabilité} : le moteur est adapté pour du traitement parallèle ou distribué.
+\end{itemize}
