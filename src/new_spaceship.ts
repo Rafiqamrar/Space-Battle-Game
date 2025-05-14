@@ -248,28 +248,26 @@ function createBackgroundTrails(nTrails: number) {
 	const starColors = ['gray', 'white', 'blue', 'magenta', 'cyan'];
   
 	const getRandom = <T>(arr: T[]): T =>
-	  arr[Math.floor(Math.random() * arr.length)];
-  
+		arr[Math.floor(Math.random() * arr.length)];
 	Array.from({ length: nTrails }).forEach(() => {
-	  const x = Math.floor(Math.random() * sprites.background.width);
-	  const y = Math.floor(Math.random() * sprites.background.height);
-	  const length = 1 + Math.floor(Math.random() * 3);
-	  const symbol = getRandom(starSymbols);
-	  const color = getRandom(starColors);
-  
-	  Array.from({ length }).forEach((_, j) => {
-		const char = Math.random() < 0.5 ? symbol : ' ';
-		sprites.background.put(
-		  {
-			x: (x + j) % sprites.background.width,
-			y,
-			attr: { color, bgColor: 'black' }
-		  },
-		  char
-		);
-	  });
-	});
-  }
+		const x = Math.floor(Math.random() * sprites.background.width);
+		const y = Math.floor(Math.random() * sprites.background.height);
+		const length = 1 + Math.floor(Math.random() * 3);
+		const symbol = getRandom(starSymbols);
+		const color = getRandom(starColors);
+		Array.from({ length }).forEach((_, j) => {
+			const char = Math.random() < 0.5 ? symbol : ' ';
+			sprites.background.put(
+				{
+					x: (x + j) % sprites.background.width,
+					y,
+					attr: { color, bgColor: 'black' }
+				 },
+				 char
+				);
+			});
+		});
+	}
   
 
 
