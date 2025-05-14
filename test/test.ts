@@ -179,7 +179,7 @@ test('detect_collisions retourne les noms des acteurs en collision', () => {
   });
 
   test('make_projectile crée un projectile qui se déplace et meurt après expiration', () => {
-    const proj = B.make_projectile({ x: 0, y: 0 }, [1, 0], "p", 2);
+    const proj = A.make_projectile({ x: 0, y: 0 }, [1, 0], "p", 2);
   
     const p1 = proj.actions.tick(proj);
     expect(p1.location).toEqual({ x: 1, y: 0 });
