@@ -261,8 +261,8 @@ function createBackgroundTrails(nTrails: number) {
 					x: (x + j) % sprites.background.width,
 					y,
 					attr: { color, bgColor: 'black' }
-				 },
-				 char
+				},
+				char
 			);
 		});
 	});
