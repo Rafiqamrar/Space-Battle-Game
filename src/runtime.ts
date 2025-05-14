@@ -128,8 +128,14 @@ function initRuntime(): world {
     });
 
     Array.from({ length: 4 }).forEach((_, i) => {
-        const x = 40 + i * 20;
-        const y = 5 + i * 15;
+        const x = 80 + i * 20;
+        const y = 15 + i * 15;
+        world.actors.push(generate_wall({ x, y }));
+    });
+
+    Array.from({ length: 4 }).forEach((_, i) => {
+        const x = 20 + i * 20;
+        const y = 25 - i * 15;
         world.actors.push(generate_wall({ x, y }));
     });
 

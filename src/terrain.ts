@@ -1,9 +1,9 @@
 import { actor, position, world } from "./struct.js";
 import { generate_wall, make_actor } from "./actor_funcs.js";
 import { position_add } from "./moves.js";
-//import { world } from "./runtime.js";
 
 
+// Génère les murs
 function generateWall(xStart: number, y: number, length: number): actor[] {
 	const walls: actor[] = [];
 
@@ -26,6 +26,7 @@ function generateWall(xStart: number, y: number, length: number): actor[] {
 }
 
 
+// Génère les ennemis
 function generateEnemies(startX: number, count: number): actor[] {
     const enemies: actor[] = [];
     for (let i = 0; i < count; i++) {
@@ -36,6 +37,7 @@ function generateEnemies(startX: number, count: number): actor[] {
 }
 
 
+// Génère des bonus 
 function generateHealthPickups(): actor[] {
     const positions: position[] = [
         { x: 15, y: 4 },
@@ -59,6 +61,9 @@ function generateHealthPickups(): actor[] {
     }));
     
 }
+
+
+// Génère un niveau complet
 function generateLevel(): actor[] {
     const levelActors: actor[] = [];
 
