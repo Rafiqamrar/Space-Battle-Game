@@ -71,34 +71,7 @@ function generateLevel(): actor[] {
     return levelActors;
 }
 
-/*function generateWallLine(xStart: number, y: number, length: number): actor[] {
-    const walls: actor[] = [];
-    for (let i = 0; i < length; i++) {
-        walls.push(generate_wall({ x: xStart + i, y }));
-    }
-    return walls;
-}
-
-function generateEnemyLine(xStart: number, yStart: number, count: number): actor[] {
-    const enemies: actor[] = [];
-    for (let i = 0; i < count; i++) {
-        enemies.push(make_actor({ x: xStart + i * 4, y: yStart }, `enemy${i}`));
-    }
-    return enemies;
-}
-
-function generateBonus(x: number, y: number): actor {
-    const bonus: actor = {
-        name: "❤️ bonus",
-        location: { x, y },
-        health: 1,
-        mailbox: [],
-        actions: {},
-        send: send_func,
-        update: update_func,
-    };
-    return bonus;
-}
+/*
 
 function generateLevel(levelNumber: number): actor[] {
     let actors: actor[] = [];
