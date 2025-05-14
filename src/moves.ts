@@ -18,7 +18,6 @@ function pickup(a: actor, amount: number): actor {
 }
 
 function checkPickupConditions(a: actor): actor {
-  //if (a.name.includes("projectile")) {
   if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
       return pickup(a, 30);
   }
@@ -26,10 +25,7 @@ function checkPickupConditions(a: actor): actor {
       return pickup(a, 10);
   }
   return a;
-//}
-  //else {
-  //  return a;
-  //}
+
 }
 
 
@@ -144,11 +140,6 @@ export function make_projectile(pos: position, velocity: [number, number], name 
     update: update_func,
     affichage: aff
   };
-
-  /*const tick = (a: actor): actor => {
-    const newPos = position_add(a.location, velocity[0], velocity[1]);
-    return make_projectile(newPos, velocity, name);
-  };*/
   const tick = (a: actor): actor => {
     const newClock = a.clock + 1;
     const newPos = position_add(a.location, velocity[0], velocity[1]);

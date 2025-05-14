@@ -240,36 +240,37 @@ function createBackground() {
 	});
 
 	sprites.background.fill({ attr: { color: 'white', bgColor: 'black' } });
-	//sprites.planet = ScreenBuffer.loadSync('./data/saturn.sbuf');
-	//sprites.nebula = ScreenBuffer.loadSync('./data/nebula.sbuf');
-
-	//createBackgroundStars(sprites.background.width * sprites.background.height * 0.004);
-	//createBackgroundTrails(sprites.background.width * sprites.background.height * 0.008);
-	//createBackgroundTrails(sprites.background.width * sprites.background.height * 0.02);
 }
+
 
 function createBackgroundTrails(nTrails: number) {
 	const starSymbols = ['.', '+', '*', '✦', '✧', '⋆', '•'];
 	const starColors = ['gray', 'white', 'blue', 'magenta', 'cyan'];
-
-	for (let i = 0; i < nTrails; i++) {
-		const x = Math.floor(Math.random() * sprites.background.width);
-		const y = Math.floor(Math.random() * sprites.background.height);
-		const length = 1 + Math.floor(Math.random() * 3);
-		const symbol = starSymbols[Math.floor(Math.random() * starSymbols.length)];
-		const color = starColors[Math.floor(Math.random() * starColors.length)];
-
-		for (let j = 0; j < length; j++) {
-			const char = Math.random() < 0.5 ? symbol : ' ';
-			sprites.background.put({
-				x: (x + j) % sprites.background.width,
-				y,
-				attr: { color: color, bgColor: 'black' }
-			}, char);
-		}
-	}
-}
-
+  
+	const getRandom = <T>(arr: T[]): T =>
+	  arr[Math.floor(Math.random() * arr.length)];
+  
+	Array.from({ length: nTrails }).forEach(() => {
+	  const x = Math.floor(Math.random() * sprites.background.width);
+	  const y = Math.floor(Math.random() * sprites.background.height);
+	  const length = 1 + Math.floor(Math.random() * 3);
+	  const symbol = getRandom(starSymbols);
+	  const color = getRandom(starColors);
+  
+	  Array.from({ length }).forEach((_, j) => {
+		const char = Math.random() < 0.5 ? symbol : ' ';
+		sprites.background.put(
+		  {
+			x: (x + j) % sprites.background.width,
+			y,
+			attr: { color, bgColor: 'black' }
+		  },
+		  char
+		);
+	  });
+	});
+  }
+  
 
 
 function inputs(key: string) {
@@ -294,9 +295,7 @@ const shoot2 = (act: actor): actor => {
 	const LIFETIME = 250;
 	projectile.actions = {
 		move,
-		/*update: (self) => {
-			return self.send(self, { key: "move", params: [1, 0] }), self;
-			}*/
+
 		update: (self: actor) => {
 			const updated = move(self, 1, 0); // avance vers la droite
 			const nextClock = updated.clock + 1;
@@ -305,7 +304,6 @@ const shoot2 = (act: actor): actor => {
 			if (nextClock >= LIFETIME) {
 				return { ...updated, clock: nextClock, health: -1 };
 			}
-
 			return { ...updated, clock: nextClock };
 		}
 
@@ -324,9 +322,7 @@ const shoot_bonus = (n: number): actor => {
 	const LIFETIME = 350;
 	bonus.actions = {
 		move,
-		/*update: (self) => {
-			return self.send(self, { key: "move", params: [1, 0] }), self;
-			}*/
+
 		update: (self: actor) => {
 			const updated = move(self, -1, 0); // avance vers la droite
 			const nextClock = updated.clock + 1;
@@ -653,14 +649,15 @@ function animate() {
 
 
 
-		for (let i = 0; i < stepSnapshots.length; i++) {
+		stepSnapshots.forEach((_, i) => {
 			term.moveTo(25 + i * 4, 2);
 			if (i === currentStep) {
 				term.bgWhite.black(` ${i} `);
 			} else {
 				term.bgBlack.green(` ${i} `);
 			}
-		}
+		});
+		
 
 		term.moveTo(1, 3);
 		if (paused) {
@@ -728,13 +725,6 @@ const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 
 
 const wld: world = initRuntime();
-/*wld.actors.forEach(actor => {
-	actor.affichage = acteurAffichage;
-});*/
-
-/*const bottomY = 20; 
-const wallBottom = generateWall(3, bottomY, 25);
-wld.actors.push(...wallBottom);*/
 
 
 const playerAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
