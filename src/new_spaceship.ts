@@ -246,7 +246,6 @@ function createBackground() {
 function createBackgroundTrails(nTrails: number) {
 	const starSymbols = ['.', '+', '*', '✦', '✧', '⋆', '•'];
 	const starColors = ['gray', 'white', 'blue', 'magenta', 'cyan'];
-  
 	const getRandom = <T>(arr: T[]): T =>
 		arr[Math.floor(Math.random() * arr.length)];
 	Array.from({ length: nTrails }).forEach(() => {
@@ -264,10 +263,10 @@ function createBackgroundTrails(nTrails: number) {
 					attr: { color, bgColor: 'black' }
 				 },
 				 char
-				);
-			});
+			);
 		});
-	}
+	});
+}
   
 
 
