@@ -1,6 +1,6 @@
 import { world, actor, position } from "./struct.js";
-import { make_actor, generate_wall, /*generateBonus*/} from "./actor_funcs.js";
-import { position_add, make_projectile} from "./moves.js";
+import { make_actor, generate_wall, make_projectile} from "./actor_funcs.js";
+import { position_add} from "./moves.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
 import { generateEnemy } from "./new_spaceship.js";

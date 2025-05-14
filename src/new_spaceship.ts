@@ -31,7 +31,7 @@ import { default as T } from "terminal-kit";
 
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
-import { make_projectile, send_func, update_func } from "./moves.js";
+import { send_func, update_func } from "./moves.js";
 import { generateWall } from "./terrain.js";
 
 //console.log(T)
@@ -40,7 +40,7 @@ import { generateWall } from "./terrain.js";
 
 
 import * as fs from "fs";
-import { make_actor, generate_wall } from "./actor_funcs.js";
+import { make_actor, generate_wall, make_projectile} from "./actor_funcs.js";
 import { initRuntime } from "./runtime.js";
 import { move } from "./moves.js";
 export const ScreenBuffer = T.ScreenBuffer;

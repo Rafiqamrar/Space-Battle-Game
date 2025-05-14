@@ -1,5 +1,7 @@
 import { actor, message, position } from "./struct.js";
 
+
+// Additionne une position avec un déplacement
 function position_add(a:position, dx:number, dy:number):position{
   const pos:position = {
       x: (a.x+dx),
@@ -7,16 +9,22 @@ function position_add(a:position, dx:number, dy:number):position{
   return pos;
 }
 
+
+//Action de déplacement d’un acteur
 const move = (act: actor, dx: number, dy: number): actor => ({
   ...act,
   location: position_add(act.location, dx, dy)
 });
 
+
+//Ajoute des points de vie à un acteur
 function pickup(a: actor, amount: number): actor {
   const newHealth = Math.min(200, a.health + amount);
   return { ...a, health: newHealth };
 }
 
+
+// Vérifie les conditions pour ajouter des points de vie à un acteur
 function checkPickupConditions(a: actor): actor {
   if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
       return pickup(a, 30);
@@ -29,12 +37,15 @@ function checkPickupConditions(a: actor): actor {
 }
 
 
+// Message de collision
 const collide = (actor: actor, damage: number) => {
   const newAct: actor = actor;
   newAct.health -= damage;
   return newAct;
 };
 
+
+//Met à jour l’état d’un acteur à chaque tick
 function update_func(act: actor): actor {
   let newActor: actor = { ...act, mailbox: [] };
   newActor.history = act.history;
@@ -53,14 +64,18 @@ function update_func(act: actor): actor {
   return newActor;
 }
 
+
+//// Envoie d'un message à un acteur 
 function send_func(act1: actor, msg: message): void {
   act1.mailbox.push(msg);
 }
 
 
+// Calcule le déterminant 
 function det(a: number, b: number, c: number, d: number): number {
   return a * d - b * c;
 }
+
 
 // Fonction pour résoudre les équations
 function doIntersect(p1: position, p2: position, p3: position, p4: position): boolean {
@@ -69,7 +84,6 @@ function doIntersect(p1: position, p2: position, p3: position, p4: position): bo
   const dx2 = p4.x - p3.x;
   const dy1 = p2.y - p1.y;
   const dy2 = p4.y - p3.y;
-
   const detA = det(dx1, -dx2, dy1, -dy2);
   const detT = det(p3.x - p1.x, -dx2, p3.y - p1.y, -dy2);
   const detS = det(dx1, p3.x - p1.x, dy1, p3.y - p1.y);
@@ -77,20 +91,24 @@ function doIntersect(p1: position, p2: position, p3: position, p4: position): bo
   // Résolution pour t et s
   const t = detT / detA;
   const s = detS / detA;
-
   // Vérification si t et s sont dans [0, 1]
   return t >= 0 && t <= 1 && s >= 0 && s <= 1;
 }
 
 
-
+// Vérifie l'intersection
 function is_interssected(p1: position[], p2: position[]) {
   return doIntersect(p1[0], p1[1], p2[0], p2[1]);
 }
+
+
+//Transforme un tableau [x, y] en position {x, y}
 function transform(position: number[]) {
   return { x: position[0], y: position[1] };
 }
 
+
+// Détecte les collisions d’acteurs sur la même position
 function detect_collisions_dynamicly(actors: actor[]): string[] {
   const list: actor[] = [];
   actors.forEach((a1, i) => {
@@ -118,6 +136,7 @@ function detect_collisions_dynamicly(actors: actor[]): string[] {
 }
 
 
+// Détecte les collisions d’acteurs 
 function detect_collisions(actors: actor[]): string[] {
   const positions: { [key: string]: string } = {};
   // positions : associe une position "x,y" => au nom de l'acteur qui y est déjà
@@ -139,39 +158,7 @@ function detect_collisions(actors: actor[]): string[] {
 }
 
 
-export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10, aff?: any): actor {
-  const proj: actor = {
-    name: `${name}`,
-    location: pos,
-    health: 1,
-    mailbox: [],
-    actions: { collide },
-    clock: 0,
-    history: {},
-    send: send_func,
-    update: update_func,
-    affichage: aff
-  };
-  const tick = (a: actor): actor => {
-    const newClock = a.clock + 1;
-    const newPos = position_add(a.location, velocity[0], velocity[1]);
-  
-    if (newClock > lifetime || newPos.x < 0 || newPos.y < 0) {
-      return { ...a, health: -1 }; 
-    }
-  
-    return {
-      ...a,
-      location: newPos,
-      clock: newClock
-    };
-  };
-  
 
-  proj.actions.tick = tick;
-
-  return proj;
-}
 
 
 
