@@ -120,27 +120,23 @@ function initRuntime(): world {
             world.actors = world.actors.map(actor => actor.update(actor));
         }
     };
-    /*const bottomY = viewport.height - 3; 
-    const wallBottom = generateWall(3, bottomY, 25);
-    world.actors.push(...wallBottom);*/
-    
 
-    for (let i = 0; i < 3; i++) {
+    Array.from({ length: 3 }).forEach((_, i) => {
         const x = 80 + i * 10;
         const y = 5 + i * 5;
         world.actors.push(generateEnemy(x, y));
-    }
-    for (let i = 0; i < 4; i++) {
+    });
+
+    Array.from({ length: 4 }).forEach((_, i) => {
         const x = 40 + i * 20;
         const y = 5 + i * 15;
-        world.actors.push(generate_wall({x, y}));
-    }
+        world.actors.push(generate_wall({ x, y }));
+    });
 
-   
-
-    
     return world;
 }
+
+
 
 //runtime(initRuntime(), 9); //décommenter pour exécuter
 

@@ -93,18 +93,30 @@ function transform(position: number[]) {
 
 function detect_collisions_dynamicly(actors: actor[]): string[] {
   const list: actor[] = [];
-  for (let i = 0; i < actors.length; i++) {
-    for (let j = i + 1; j < actors.length; j++) {
-      if (is_interssected([actors[i].location, transform(actors[i].mailbox.filter(item => item.key === "move")[0].params)], [actors[j].location, transform(actors[j].mailbox.filter(item => item.key === "move")[0].params)])) {
-        list.push(actors[i]);
-        list.push(actors[j]);
+  actors.forEach((a1, i) => {
+    actors.forEach((a2, j) => {
+      
+      if (j <= i) return;
+      const move1 = a1.mailbox.find(item => item.key === "move");
+      const move2 = a2.mailbox.find(item => item.key === "move");
+
+      if (!move1 || !move2) return;
+      
+      if (
+        is_interssected(
+          [a1.location, transform(move1.params)],
+          [a2.location, transform(move2.params)]
+        )
+      ) {
+        list.push(a1);
+        list.push(a2);
       }
+    });
+  });
 
-
-    }
-  }
   return list.map(actor => actor.name);
 }
+
 
 function detect_collisions(actors: actor[]): string[] {
   const positions: { [key: string]: string } = {};
