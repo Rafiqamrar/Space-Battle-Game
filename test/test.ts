@@ -1,40 +1,11 @@
 import * as A from "../src/actor_funcs";
 import * as B from "../src/moves";
+import * as C from "../src/temp";
+import * as D from "../src/terrain";
+
 import { world, actor, position } from "../src/struct";
+
 import { visualize } from "../src/visualisation";
-//import {move, update_func, collide, send_func , pickup, checkPickupConditions} from "../src/moves";
-/*const world1: world = {
-    actors: [],
-    tick: () => {
-        console.log('World tick simulated.');
-        world1.actors.forEach(actor => {
-            const message = { key: "tick", params: [] }; 
-           // actor.mailbox.push(message); 
-        });
-    }
-};
-function test_make_actor(){
-    const pos3: position = {x: 5, y: 3};
-    const actor3: actor = make_actor(pos3, "lola 1");
-    const pos4: position = {x: 12, y: 11};
-    const actor4: actor = make_actor(pos4, "lola 2");
-    const pos5: position = {x: 25, y: 39};
-    const actor5: actor = make_actor(pos5, "lola 3 ");
-    console.log(actor3);
-    console.log(actor4);
-    console.log(actor5);
-}
-
-function test_add_actor(){
-    const pos3: position = {x: 5, y: 3};
-    const actor3: actor = make_actor(pos3, "lola 1");
-    add_actor(actor3 , world1);
-    visualize(world1,15,15);
-}
-
-test_make_actor();
-test_add_actor();*/
-
 
 
 test('make_actor crée un acteur avec les bonnes propriétés', () => {
@@ -240,3 +211,81 @@ test('detect_collisions retourne les noms des acteurs en collision', () => {
     expect(typeof wall.update).toBe("function");
     expect(typeof wall.send).toBe("function");
   });
+
+  test('checkCollisions applique les effets d’un projectile sur un acteur touché', () => {
+    const pos = { x: 5, y: 5 };
+  
+    // Crée un joueur à la position (5, 5)
+    const player = A.make_actor(pos, "player");
+  
+    // Crée un projectile à la même position
+    const projectile = A.make_actor(pos, "projectile_1");
+    projectile.mailbox = [];
+    projectile.health = 1;
+  
+    // Remplace la fonction send pour qu’elle ajoute dans la mailbox du destinataire
+    projectile.send = (target, msg) => {
+      target.mailbox.push(msg);
+    };
+  
+    const world = {
+      actors: [player, projectile],
+      tick: () => {}
+    };
+  
+    C.checkCollisions(world);
+  
+    // Le projectile est détruit
+    expect(projectile.health).toBe(-1);
+  
+    // Le joueur a reçu le message de collision
+    expect(player.mailbox).toEqual([
+      { key: 'collide', params: [10] }
+    ]);
+  });
+  
+  test('generateWall génère la bonne quantité de murs aux bonnes positions', () => {
+    const walls = D.generateWall(5, 2, 4);
+  
+    expect(walls).toHaveLength(4);
+    expect(walls[0].location).toEqual({ x: 5, y: 2 });
+    expect(walls[3].location).toEqual({ x: 8, y: 2 });
+    expect(walls[0].name).toBe('wall_5_2');
+    expect(walls[3].name).toBe('wall_8_2');
+  });
+////////////////////////
+  /*test('generateEnemies génère le bon nombre d’ennemis avec des positions croissantes', () => {
+    const enemies = D.generateEnemies(10, 3);
+  
+    expect(enemies).toHaveLength(3);
+    expect(enemies[0].name).toBe('enemy0');
+    expect(enemies[1].location).toEqual({ x: 15, y: 6 });
+    expect(enemies[2].location).toEqual({ x: 20, y: 7 });
+  });
+
+  test('generateHealthPickups place les bonus santé aux bonnes coordonnées', () => {
+    const pickups = D.generateHealthPickups();
+  
+    expect(pickups).toHaveLength(3);
+    expect(pickups[0].location).toEqual({ x: 15, y: 4 });
+    expect(pickups[1].location).toEqual({ x: 25, y: 10 });
+    expect(pickups[2].location).toEqual({ x: 40, y: 20 });
+  
+    pickups.forEach(p => {
+      expect(p.name).toBe('pickup');
+      expect(typeof p.actions.collide).toBe('function');
+    });
+  });
+
+  test('generateLevel combine murs, ennemis et pickups dans une seule liste', () => {
+    const level = D.generateLevel();
+  
+    const numWalls = level.filter(a => a.name.startsWith('wall')).length;
+    const numEnemies = level.filter(a => a.name.startsWith('enemy')).length;
+    const numPickups = level.filter(a => a.name === 'pickup').length;
+  
+    expect(numWalls).toBe(10 + 20);   // 2 murs : 10 + 20
+    expect(numEnemies).toBe(3 + 2);   // 2 groupes d’ennemis
+    expect(numPickups).toBe(3);       // 3 bonus santé
+  });
+  */
