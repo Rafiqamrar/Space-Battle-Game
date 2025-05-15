@@ -2,6 +2,72 @@
 \label{sec:part-rafiq}
 
 \subsection{Programmation fonctionnelle}
-\subsection{Abstraction et modularité}
+Dans ce projet, la programmation fonctionnelle occupe une place centrale dans la conception  du jeu. Chaque entité, modélisée comme un acteur, est représentée par une fonction pure qui, à partir d’un état et d’un message en entrée, retourne un nouvel état sans provoquer d’effet secondaire. Cette approche favorise une séparation claire entre la logique pure (décisions, transitions d'état) et les effets (affichage, son, entrées utilisateur), facilitant ainsi le test unitaire, le débogage, et la compréhension du code. Elle permet également une meilleure prédictibilité du comportement du jeu, une réutilisabilité accrue des composants, ainsi qu'une parallélisation potentielle des calculs. En s'appuyant sur les principes de la programmation fonctionnelle, le projet gagne en robustesse, en clarté et en évolutivité.
+
+\subsubsection{l'utilisation des fonctons pures }
+
+Dans le contexte de Acting Shooting Star, une fonction pure est une fonction qui, pour une même entrée, retourne toujours la même sortie sans modifier l’état global du programme ni produire d’effet observable (comme écrire dans la console, modifier un objet, ou interagir avec le DOM).
+
+Ces fonctions ne dépendent que de leurs paramètres et ne changent rien en dehors d’elles-mêmes. Elles sont donc prédictibles, testables et isolées.
+
+
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Fonction \texttt{update\_func} corrigée (pure)}\\[6pt]
+\begin{lstlisting}[language=JavaScript]
+function update_func(act: actor): actor {
+  let newActor: actor = { ...act, mailbox: [] };
+  // Copie indépendante du tableau history pour éviter mutation
+  newActor.history = [...act.history];
+  newActor.history[act.clock] = act.mailbox;
+  newActor.clock = act.clock + 1;
+
+  act.mailbox.forEach(msg => {
+    if (msg.key in act.actions) {
+      newActor = act.actions[msg.key](newActor, ...msg.params);
+    }
+  });
+
+  if (newActor.actions.update) {
+    newActor = newActor.actions.update(newActor);
+  }
+
+  newActor = checkPickupConditions(newActor);
+
+  return newActor;
+}
+\end{lstlisting}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Analyse de la pureté}\\[6pt]
+\begin{itemize}
+    \item La fonction crée une copie superficielle de \texttt{act} via \texttt{\{ ...act \}}, assurant qu’elle ne modifie pas l’objet original.
+    \item La propriété \texttt{mailbox} est réinitialisée à une nouvelle liste vide, évitant la mutation partagée.
+    \item \texttt{history} est copié indépendamment avec \texttt{[...act.history]}, ce qui empêche la mutation de l’état initial.
+    \item La fonction applique toutes les transformations en produisant de nouveaux objets, sans modifier \texttt{act} directement.
+    \item La fonction dépend uniquement de ses arguments et ne produit pas d’effets secondaires (pas d’accès ou modification d’état externe).
+    \item Pour rester pure, les fonctions utilisées dans \texttt{actions} doivent elles-mêmes être pures.
+\end{itemize}
+\textbf{Conclusion :} \texttt{update\_func} est une fonction pure respectant les principes de la programmation fonctionnelle, ce qui facilite le raisonnement et la maintenance du code.
+\end{minipage}
+
+
+
+\subsubsection{utilisation de la récursivité}
+La récursivité est un pilier de la programmation fonctionnelle, souvent utilisée à la place des boucles classiques for ou while. Dans Acting Shooting Star, nous avons eu recours à des fonctions récursives pour exprimer des processus itératifs de manière déclarative, sans effet de bord et sans mutation de variables.
+
+\subsubsection{map et reduce }
+
+Dans notre projet Acting Shooting Star, les fonctions map et reduce jouent un rôle clé dans la gestion fonctionnelle des données. La fonction map est utilisée pour appliquer une transformation pure à chaque acteur, produisant un nouvel état sans modifier l’original, ce qui garantit l’immuabilité et la prévisibilité du comportement. Par exemple, mettre à jour la position ou l’état de chaque acteur après un cycle de jeu se fait naturellement avec map. La fonction reduce, quant à elle, permet d’agréger des informations à partir d’une liste, comme calculer la somme des points de vie des acteurs, en accumulant les valeurs sans effets secondaires. Ensemble, ces fonctions facilitent une programmation claire, expressive et conforme aux principes fonctionnels, réduisant la complexité et améliorant la maintenabilité du code.
+
+
+\subsubsection{Contrôle d’évaluation }
+Dans la programmation fonctionnelle, le contrôle d’évaluation désigne la manière dont les expressions sont évaluées : immédiatement, paresseusement (lazily), ou de manière différée (par encapsulation). Dans Acting Shooting Star...
+
+
+\subsubsection{Avantages pratiques : réduction de la complexité}
+part ...
+
 
 \section{Limites et améliorations possibles}
