@@ -8,7 +8,7 @@ import {  generateWall } from "./terrain.js";
 
 
 //C’est un **buffer temporaire** (file d’attente) dans lequel on stocke **les nouveaux acteurs** à ajouter **pendant** un `tick`.
-let  new_actors_buffer: actor[] = [];
+const  new_actors_buffer: actor[] = [];
 
 
 //C’est une fonction que les acteurs peuvent appeler pour ajouter des acteurs dynamiquement dans le monde.
