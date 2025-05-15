@@ -630,7 +630,7 @@ function animate() {
 			spawn_bonus(wld);
 		}
 
-		checkCollisions(wld);
+		wld = checkCollisions(wld);
 
 		// Si le joueur est mort
 		if (wld.actors[0].health < 0) {
@@ -721,7 +721,7 @@ generateBonusSbuf();
 const acteurAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 
 
-const wld: world = initRuntime();
+let wld: world = initRuntime();
 
 
 const playerAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');

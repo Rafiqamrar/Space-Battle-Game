@@ -8,7 +8,7 @@ import {  generateWall } from "./terrain.js";
 
 
 //C’est un **buffer temporaire** (file d’attente) dans lequel on stocke **les nouveaux acteurs** à ajouter **pendant** un `tick`.
-const new_actors_buffer: actor[] = [];
+let  new_actors_buffer: actor[] = [];
 
 
 //C’est une fonction que les acteurs peuvent appeler pour ajouter des acteurs dynamiquement dans le monde.
@@ -29,6 +29,37 @@ const shoot = (a: actor, vx: number, vy: number): actor => {
   };
 
 // //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
+
+function simulateTick(world: world): world {
+    world.actors.forEach(actor => {
+        const message = { key: "shoot", params: [1, 0] };
+        actor.mailbox.push(message);
+    });
+
+    const message2 = { key: "shoot", params: [-2, 0] };
+    if (world.actors[2]) {
+        world.actors[2].send(world.actors[2], message2);
+    }
+
+    world.tick();
+
+    world.actors = world.actors.map(actor => actor.update(actor));
+    world.actors.push(...new_actors_buffer);
+    new_actors_buffer.length = 0;
+
+    world = checkCollisions(world);
+
+    world.actors = world.actors.filter(actor => actor.health > 0);
+    world.actors = world.actors.map(actor => {
+        const newAct = { ...actor };
+        newAct.clock = (actor.clock ?? 0) + 1;
+        return newAct;
+    });
+
+    return world;
+}
+
+/*
 function simulateTick(world: world) {
     world.actors.forEach(actor => {
         const message = { key: "shoot", params: [1, 0] };
@@ -57,10 +88,11 @@ function simulateTick(world: world) {
    /* const enemy = generate_enemy(p);
     const message1 = { key: "move", params: [-1, Math.floor(Math.random() * 40) - 20] };
     enemy.mailbox.push(message1);
-    world.actors.push(enemy);*/
+    world.actors.push(enemy);
 
     //displayGame(world.actors);
 }
+*/
 
 
 function runtime(world: world, ticks: number) {
@@ -77,7 +109,7 @@ function runtime(world: world, ticks: number) {
         actor1.send(actor0, { key: "move", params: [-2, -2] });
     }
     console.log(`Tick ${actor0.clock + 1} :`);
-    simulateTick(world);
+    world = simulateTick(world);
     runtime(world, ticks);
 }
 

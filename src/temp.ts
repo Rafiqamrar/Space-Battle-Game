@@ -2,17 +2,18 @@ import {position, actor, world,message} from "./struct.js";
 import {make_actor} from "./actor_funcs.js";
 import {update_func, detect_collisions} from "./moves.js";
 
-
-// Vérifie les collisions entre acteurs et applique les effets
-function checkCollisions(world: world): void {
-	const collisions: string[] = detect_collisions(world.actors);
+function checkCollisions(world: world): world {
+	const newWorld = { ...world, actors: [...world.actors] };
+	const collisions: string[] = detect_collisions(newWorld.actors);
 	const collision_checked: Set<string> = new Set();
 
-	world.actors.forEach(actor => {
+	newWorld.actors = newWorld.actors.map(actor => ({ ...actor }));
+
+	newWorld.actors.forEach(actor => {
 		if (!collisions.includes(actor.name)) return;
 		if (collision_checked.has(actor.name)) return;
 
-		world.actors.forEach(other => {
+		newWorld.actors.forEach(other => {
 			if (
 				other.name !== actor.name &&
 				other.location.x === actor.location.x &&
@@ -21,23 +22,21 @@ function checkCollisions(world: world): void {
 				if (other.name.startsWith("wall")) {
 					actor.location.x -= 1;
 					if (actor.name.includes("projectile")) {
-						actor.health = 0;}
+						actor.health = 0;
+					}
 					if (actor.name.includes("bonus")) {
-						actor.health = 0;}
+						actor.health = 0;
+					}
 					collision_checked.add(actor.name);
-
-				}
-				else if (other.name.includes("projectile")) {
+				} else if (other.name.includes("projectile")) {
 					other.send(actor, { key: "collide", params: [10] });
 					other.health = -1;
 					collision_checked.add(actor.name);
-				}
-				else if (other.name.includes("BONUS")) {
+				} else if (other.name.includes("BONUS")) {
 					other.send(actor, { key: "collide", params: [-20] });
 					other.health = -1;
 					collision_checked.add(actor.name);
-				}
-				else if (other.name.includes("enemy")) {
+				} else if (other.name.includes("enemy")) {
 					other.send(actor, { key: "collide", params: [10] });
 					other.health -= 10;
 					collision_checked.add(actor.name);
@@ -45,8 +44,10 @@ function checkCollisions(world: world): void {
 			}
 		});
 	});
-}
 
+	return newWorld;
+}
+// Vérifie les collisions entre acteurs et applique les effets
 
 
 

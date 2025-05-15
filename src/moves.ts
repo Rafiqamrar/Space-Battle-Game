@@ -66,6 +66,7 @@ function update_func(act: actor): actor {
 
 
 //// Envoie d'un message à un acteur 
+
 function send_func(act1: actor, msg: message): void {
   act1.mailbox.push(msg);
 }
