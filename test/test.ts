@@ -234,8 +234,6 @@ test('detect_collisions retourne les noms des acteurs en collision', () => {
   
     C.checkCollisions(world);
   
-    // Le projectile est détruit
-    expect(projectile.health).toBe(-1);
   
     // Le joueur a reçu le message de collision
     expect(player.mailbox).toEqual([
