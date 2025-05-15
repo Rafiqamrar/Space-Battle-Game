@@ -1,8 +1,8 @@
-import { actor, position, message } from "./struct.js";
-import { move, update_func, collide, send_func, pickup } from "./moves.js";
+import { actor, position, message, world } from "./struct.js";
+import { move, update_func, collide, send_func, pickup, position_add} from "./moves.js";
 
 
-
+// Création d’un acteur générique
 function make_actor(p: position, name: string, aff?: any): actor {
     const act: actor = {
         name: `${name}`,
@@ -19,6 +19,7 @@ function make_actor(p: position, name: string, aff?: any): actor {
     return act;
 }
 
+// Création d’un mur (acteur)
 function generate_wall(p: position, aff?: any):actor {
     const wall: actor = {
         name: "wall",
@@ -35,74 +36,53 @@ function generate_wall(p: position, aff?: any):actor {
     return wall;
 }
 
-
-
-/*function generateBonus(x: number, y: number): actor {
-    const bonus: actor = {
-		name: "❤️ bonus",
-		location: { x, y },
-		health: 1,
-		mailbox: [],
-		actions : {
-            move,
-           
-            update: (self:actor) => {
-                const updated = move(self, -1, 0); // avance vers la droite
-                const nextClock = updated.clock + 1;
+// Crée un projectile 
+export function make_projectile(pos: position, velocity: [number, number], name = "projectile", lifetime = 10, aff?: any): actor {
+    const proj: actor = {
+      name: `${name}`,
+      location: pos,
+      health: 1,
+      mailbox: [],
+      actions: { collide },
+      clock: 0,
+      history: {},
+      send: send_func,
+      update: update_func,
+      affichage: aff
+    };
+    const tick = (a: actor): actor => {
+      const newClock = a.clock + 1;
+      const newPos = position_add(a.location, velocity[0], velocity[1]);
     
-                // Auto-destruction si temps écoulé
+      if (newClock > lifetime || newPos.x < 0 || newPos.y < 0) {
+        return { ...a, health: -1 }; 
+      }
     
-                return { ...updated, clock: nextClock };
-            }
-        },
-		send: send_func,
-		update: update_func,
-		clock: 0,
-		history: [],
-		affichage: null
+      return {
+        ...a,
+        location: newPos,
+        clock: newClock
       };
-	return bonus;
-}*/
+    };
+    
+  
+    proj.actions.tick = tick;
+  
+    return proj;
+  }
 
-/*function generateBonus(x: number, y: number): actor {
-	const bonus = {} as actor; 
-
-	bonus.name = "❤️ bonus";
-	bonus.location = { x, y };
-	bonus.health = 1;
-	bonus.mailbox = [];
-	bonus.clock = 0;
-	bonus.history = [];
-	bonus.affichage = null;
-
-	bonus.actions = {
-		collide: (a: actor, self: actor) => {
-			self.health = -1;  
-			return { ...a, health: a.health + 5 };
-		}
-	};
-
-	bonus.send = (target: actor, msg: message) => {
-		if (msg.key === "collide") {
-			const result = bonus.actions.collide(target, bonus);
-			if (result) Object.assign(target, result);
-		}
-	};
-
-	bonus.update = (a: actor) => a;
-
-	return bonus;
-}*/
-
-
-
+// Met à jour la position d’un acteur
 function update_actor_position(a: actor, p: position): actor {
     const new_actor: actor = a;
     new_actor.location = p;
     return new_actor;
 }
 
+// Ajoute un acteur au monde
+function add_actor(act:actor , wld:world)  {
+    return wld.actors.push(act);
+}
 
-export { make_actor, update_actor_position, generate_wall, /*generateBonus*/};
+export { make_actor, update_actor_position, generate_wall };
 
 

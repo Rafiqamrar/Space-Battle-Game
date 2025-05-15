@@ -17,6 +17,8 @@
 \usepackage{tikz}
 \usepackage{amsmath}
 \usepackage{hyperref}
+\usepackage{float}
+
 
 \usetikzlibrary{shapes.geometric, arrows, decorations.pathreplacing}
 \usepackage{colortbl}
@@ -35,17 +37,17 @@
 
 \geometry{margin=2.5cm}
 \setlength{\droptitle}{-5cm}
-\pagestyle{empty}
 
+\pagestyle{plain}
 \begin{document}
 
 \begin{center}
-    \includegraphics[width=0.50\textwidth]{BordeauINP.png}\\[1cm]
+    \includegraphics[width=0.50\textwidth]{rapport/BordeauINP.png}\\[1cm]
 
     {\Huge \textbf{Rapport de projet Actor game}}\\[0.4cm]
     {\LARGE \textit{ASCII Battle} – Jeu en terminal}\\[0.5cm]
     
-    \includegraphics[width=0.30\textwidth]{photoJs.png}\\[1cm]  
+    \includegraphics[width=0.30\textwidth]{rapport/photoJs.png}\\[1cm]  
     
     \rule{\textwidth}{0.4pt}\\[0.5cm]
     
@@ -75,11 +77,14 @@
 
 
 %%%%%%%%%%%%%%%% Main part %%%%%%%%%%%%%%%%
-\input{chapters/part-khaoula.tex}
-\input{chapters/part-dina.tex}
-\input{chapters/part-salah.tex}
-\input{chapters/part-rafiq.tex}
-\input{chapters/part-chle7.tex}
+\input{rapport/chapters/part-salah.tex}
+\input{rapport/chapters/part-adam.tex}
+\input{rapport/chapters/part-dina.tex}
+\input{rapport/chapters/part-khaoula.tex}
+\input{rapport/chapters/part-rafiq.tex}
+
+\section{Conclusion}
+
 
 \newpage
 \vspace{1.5cm}

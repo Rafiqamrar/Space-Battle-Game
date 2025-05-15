@@ -1,9 +1,9 @@
 import { actor, position, world } from "./struct.js";
 import { generate_wall, make_actor } from "./actor_funcs.js";
 import { position_add } from "./moves.js";
-//import { world } from "./runtime.js";
 
 
+// Génère les murs
 function generateWall(xStart: number, y: number, length: number): actor[] {
 	const walls: actor[] = [];
 
@@ -26,6 +26,7 @@ function generateWall(xStart: number, y: number, length: number): actor[] {
 }
 
 
+// Génère les ennemis
 function generateEnemies(startX: number, count: number): actor[] {
     const enemies: actor[] = [];
     for (let i = 0; i < count; i++) {
@@ -36,6 +37,7 @@ function generateEnemies(startX: number, count: number): actor[] {
 }
 
 
+// Génère des bonus 
 function generateHealthPickups(): actor[] {
     const positions: position[] = [
         { x: 15, y: 4 },
@@ -59,6 +61,9 @@ function generateHealthPickups(): actor[] {
     }));
     
 }
+
+
+// Génère un niveau complet
 function generateLevel(): actor[] {
     const levelActors: actor[] = [];
 
@@ -71,34 +76,7 @@ function generateLevel(): actor[] {
     return levelActors;
 }
 
-/*function generateWallLine(xStart: number, y: number, length: number): actor[] {
-    const walls: actor[] = [];
-    for (let i = 0; i < length; i++) {
-        walls.push(generate_wall({ x: xStart + i, y }));
-    }
-    return walls;
-}
-
-function generateEnemyLine(xStart: number, yStart: number, count: number): actor[] {
-    const enemies: actor[] = [];
-    for (let i = 0; i < count; i++) {
-        enemies.push(make_actor({ x: xStart + i * 4, y: yStart }, `enemy${i}`));
-    }
-    return enemies;
-}
-
-function generateBonus(x: number, y: number): actor {
-    const bonus: actor = {
-        name: "❤️ bonus",
-        location: { x, y },
-        health: 1,
-        mailbox: [],
-        actions: {},
-        send: send_func,
-        update: update_func,
-    };
-    return bonus;
-}
+/*
 
 function generateLevel(levelNumber: number): actor[] {
     let actors: actor[] = [];

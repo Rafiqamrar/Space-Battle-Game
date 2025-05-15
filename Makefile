@@ -1,3 +1,11 @@
+.DEFAULT_GOAL := all
+	
+.PHONY: rapport
+
+rapport:
+	pdflatex rapport/rapport.tex
+	evince rapport.pdf &
+
 all: clean build
 
 build:

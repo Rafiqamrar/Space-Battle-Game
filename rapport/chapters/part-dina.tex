@@ -1,2 +1,72 @@
-\section{Part} 
+\section{Les fonctionnalités majeures} 
 \label{sec:part-dina}
+Après avoir défini l’architecture générale et le modèle d’acteurs, nous avons implémenté les fonctionnalités principales du jeu. L’ensemble repose sur l’échange de messages entre acteurs, ce qui permet d’activer des actions comme les déplacements, les tirs, ou encore les interactions avec l’environnement.
+
+\subsection{ Les déplacements et les tirs}
+L’une des premières fonctionnalités mises en œuvre dans notre projet est le déplacement des acteurs. Les déplacements se font via des messages envoyés à l’acteur concerné. Concrètement, lorsqu’une touche directionnelle (haut, bas, gauche, droite) est pressée par l’utilisateur, un message de la forme \texttt{\{ key: "move", params: [dx, dy] \}} est envoyé à l’acteur principal, représenté par le joueur.
+
+La fonction \texttt{move} est responsable de la mise à jour de la position de l’acteur. Elle prend en paramètre l’acteur actuel et un déplacement \texttt{(dx, dy)} à appliquer. Elle renvoie un nouvel acteur avec une position modifiée. 
+En parallèle des déplacements, nous avons également intégré un système de tirs. Le tir consiste à générer dynamiquement un nouvel acteur de type projectile. Ce projectile est généré par le joueur ou par un ennemi, et se déplace automatiquement à chaque \textit{tick} dans une direction fixe (par exemple, vers la droite pour le joueur, vers la gauche pour les ennemis).
+La création du projectile se fait via des fonctions comme \texttt{shoot2}, \texttt{shoot3} ou \texttt{make\_projectile}. Chaque projectile possède un comportement autonome défini par sa fonction \texttt{update}, et une durée de vie limitée (déterminée par un nombre de ticks). Une fois cette durée écoulée, le projectile est automatiquement supprimé.
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+    \rowcolor{lightgray} 
+    \hline
+    \textbf{Touche} & \textbf{Message envoyé} & \textbf{Effet} \\
+    \hline
+    \texttt{←} \texttt{→} \texttt{↑} \texttt{↓} & \texttt{move [dx, dy]} $\rightarrow$ acteur & Nouvelle position : $x + dx$, $y + dy$ \\
+    \hline
+    \texttt{v} & \texttt{shoot} $\rightarrow$ \texttt{make\_projectile} & Création d’un projectile \\
+    \hline
+    \end{tabular}
+    \caption{Correspondance entre les touches et les actions du joueur}
+    \label{tab:touches_actions}
+\end{table} 
+\subsection{La gestion des collisions}
+
+La détection et le traitement des collisions constituent un aspect fondamental du projet. Chaque acteur occupe une position unique sur le plateau, et lorsqu’un acteur tente d’occuper une case déjà occupée, une collision est détectée.
+La fonction \texttt{checkCollisions} identifie les collisions en comparant les positions des acteurs. Lorsqu’un projectile entre en collision avec un acteur adverse, un message \texttt{collide} est envoyé à ce dernier, ce qui entraîne une réduction de ses points de vie. À l’inverse, lorsqu’un acteur entre en contact avec un bonus, un message \texttt{collide} est également envoyé, mais avec une valeur négative pour restaurer la santé.
+
+Les murs sont traités de manière particulière : ils ne subissent aucun effet, mais bloquent tout déplacement. Si un acteur tente d’avancer sur un mur, sa position est immédiatement corrigée en le repoussant d’une case en arrière, selon la direction du déplacement. Cette logique est intégrée dans la fonction de vérification des collisions.
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+    \rowcolor{lightgray} 
+    \hline
+    \textbf{Type de collision} & \textbf{Message déclenché} & \textbf{Effet sur les acteurs} \\
+    \hline
+    Avec un mur & Aucun & L’acteur est repoussé d’un pas \\
+    \hline
+    Avec un projectile & \texttt{collide [10]} & L’acteur perd 10 PV, le projectile est détruit \\
+    \hline
+    Avec un bonus & \texttt{collide [-20]} & L’acteur gagne 20 PV, le bonus est supprimé \\
+    \hline
+    Avec un ennemi & \texttt{collide [10]} & L’ennemi perd 10 PV \\
+    \hline
+    \end{tabular}
+    \caption{Effets des différentes collisions détectées dans le jeu}
+    \label{tab:collisions}
+\end{table}
+
+
+\subsection{L’affichage et l’interface}
+
+L'affichage constitue une partie essentielle de notre projet, car il permet une représentation visuelle en temps réel de l’état du monde, des déplacements et des interactions entre les acteurs. Pour cela, nous avons utilisé la bibliothèque \texttt{terminal-kit}, et plus précisément l’objet \texttt{ScreenBuffer}, qui permet d'afficher et manipuler graphiquement des éléments dans un terminal.
+
+Chaque acteur (joueur, ennemis, projectiles, murs, bonus) possède un champ \texttt{affichage} dans sa structure. Ce champ contient un sprite chargé depuis un fichier \texttt{.sbuf} correspondant à une représentation visuelle de l’acteur. Ces fichiers sont générés à partir de fichiers texte contenant le dessin de chaque entité (par exemple, \texttt{enemy.txt}, \texttt{bonus.txt}, etc.).
+
+À chaque tick, la fonction \texttt{draw()} est appelée pour redessiner l’ensemble de la scène. Elle parcourt tous les acteurs du monde, et appelle leur méthode \texttt{draw()} via leur \texttt{affichage}, en les plaçant à leur position actuelle sur le viewport.
+
+Une barre de vie dynamique est également affichée en haut de l’écran pour représenter visuellement la santé actuelle du joueur. Sa couleur varie selon le niveau de santé : verte (santé élevée), jaune (santé moyenne), ou rouge (santé critique). Elle est générée par la fonction \texttt{renderHealthBar()}.
+
+Enfin, des touches clavier permettent à l’utilisateur d’interagir avec le jeu en temps réel. Les touches fléchées déplacent le joueur, la touche \texttt{v} permet de tirer, tandis que \texttt{p}, \texttt{b}, ou les chiffres permettent d’utiliser les fonctionnalités de retour dans le temps.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{rapport/view.png}
+    \caption{Affichage en temps réel des acteurs dans le terminal}
+    \label{fig:terminal_view}
+\end{figure}
+
+La figure~\ref{fig:terminal_view} illustre une scène du jeu. On y distingue plusieurs projectiles en rouge, les murs fixes en gris, des bonus (coeurs verts), ainsi que la barre de vie du joueur en haut à gauche. Le niveau de jeu et le compteur de ticks sont également visibles en haut de l’écran. Cet affichage offre un aperçu immédiat de l’état du monde, facilitant à la fois le débogage et le suivi des interactions entre les acteurs.
