@@ -4,7 +4,7 @@ import { position_add } from "./moves.js";
 
 
 // Génère les murs
-function generateWall(xStart: number, y: number, length: number): actor[] {
+export function generateWall(xStart: number, y: number, length: number): actor[] {
 	const walls: actor[] = [];
 
 	for (let x = xStart; x < xStart + length; x++) {
@@ -27,7 +27,7 @@ function generateWall(xStart: number, y: number, length: number): actor[] {
 
 
 // Génère les ennemis
-function generateEnemies(startX: number, count: number): actor[] {
+export function generateEnemies(startX: number, count: number): actor[] {
     const enemies: actor[] = [];
     for (let i = 0; i < count; i++) {
         const enemy = make_actor({ x: startX + i * 5, y: 5 + i }, `enemy${i}`);
@@ -38,7 +38,7 @@ function generateEnemies(startX: number, count: number): actor[] {
 
 
 // Génère des bonus 
-function generateHealthPickups(): actor[] {
+export function generateHealthPickups(): actor[] {
     const positions: position[] = [
         { x: 15, y: 4 },
         { x: 25, y: 10 },
@@ -64,7 +64,7 @@ function generateHealthPickups(): actor[] {
 
 
 // Génère un niveau complet
-function generateLevel(): actor[] {
+export function generateLevel(): actor[] {
     const levelActors: actor[] = [];
 
     levelActors.push(...generateWall(10, 3, 10));
@@ -115,7 +115,7 @@ if (checkVictory(world)) {
 }*/
 
 
-const world: world = {
+/*const world: world = {
     actors: [],
     tick: () => {
         console.log('World tick simulated.');
@@ -156,3 +156,4 @@ function main() {
 //main();
 
 export {generateWall};
+*/

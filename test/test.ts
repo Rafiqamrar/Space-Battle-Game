@@ -250,8 +250,8 @@ test('detect_collisions retourne les noms des acteurs en collision', () => {
     expect(walls[0].name).toBe('wall_5_2');
     expect(walls[3].name).toBe('wall_8_2');
   });
-////////////////////////
-  /*test('generateEnemies génère le bon nombre d’ennemis avec des positions croissantes', () => {
+
+  test('generateEnemies génère le bon nombre d’ennemis avec des positions croissantes', () => {
     const enemies = D.generateEnemies(10, 3);
   
     expect(enemies).toHaveLength(3);
@@ -285,4 +285,4 @@ test('detect_collisions retourne les noms des acteurs en collision', () => {
     expect(numEnemies).toBe(3 + 2);   // 2 groupes d’ennemis
     expect(numPickups).toBe(3);       // 3 bonus santé
   });
-  */
+  
