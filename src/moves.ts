@@ -102,7 +102,6 @@ function update_func(act: actor): actor {
 }
 
 
-
 /**
  * Ajoute un message à la boîte aux lettres d’un acteur.
  * Fonction impérative (non fonctionnelle) : modifie l’acteur en place.
@@ -127,7 +126,6 @@ function send_func(act1: actor, msg: message): void {
 function det(a: number, b: number, c: number, d: number): number {
   return a * d - b * c;
 }
-
 
 
 /**
