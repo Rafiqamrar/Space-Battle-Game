@@ -49,9 +49,9 @@ Le dépôt suit une structure minimaliste et modulaire :
 
 Un \emph{acteur} est une entité autonome dotée de trois caractéristiques :
 \begin{itemize}
-  \item \textbf{État local immutable} : chaque mise à jour produit une nouvelle instance, sans modifier l’original.
-  \item \textbf{Boîte aux lettres} : les interactions passent par des messages asynchrones.
-  \item \textbf{Fonction de comportement} : à chaque tick, la méthode \texttt{update} consomme la mailbox et renvoie un nouvel état.
+  \item \textbf{État local immutable}: chaque mise à jour produit une nouvelle instance, sans modifier l’original.
+  \item \textbf{Boîte aux lettres}: les interactions passent par des messages asynchrones.
+  \item \textbf{Fonction de comportement}: à chaque tick, la méthode \texttt{update} consomme la mailbox et renvoie un nouvel état.
 \end{itemize}
 
 %---------------------------------------------------------------------- 
@@ -71,7 +71,7 @@ Dans notre code, nous avons défini les types d’acteurs suivants :
     \end{itemize}
 
   \item[\texttt{enemy\_*\!*\!*\!}]  
-    Les ennemis (nommés “\texttt{enemy\_\<timestamp\>}”).  
+    Les ennemis (nommés “\texttt{enemy\_<timestamp>}”).  
     \begin{itemize}
       \item Se déplacent avec la fonction \texttt{update} propre.
       \item Tirent automatiquement des projectiles (`shoot3`).
