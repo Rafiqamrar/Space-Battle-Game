@@ -50,7 +50,7 @@ Un \emph{acteur} est une entité autonome dotée de trois caractéristiques :
 Dans notre code, nous avons défini les types d’acteurs suivants :
 
 \begin{description}
-  \item[\texttt{PLAYER}]  
+  \item[\texttt{PLAYER\_*\!*\!*\!}]  
     Le vaisseau du joueur.  
     \begin{itemize}
       \item Reçoit les touches directionnelles (via \texttt{inputs2}) et génère des messages \texttt{move}.
@@ -82,14 +82,10 @@ Dans notre code, nous avons défini les types d’acteurs suivants :
       \item Envoient un message \texttt{pickup} lorsque le joueur les ramasse.
     \end{itemize}
 
-  \item[\texttt{wall}]  
+  \item[\texttt{wall\_*\!*\!*\!}]  
     Les murs du décor.  
     \begin{itemize}
       \item Statiques, ils rejettent les \texttt{impact} sans évoluer.
       \item Fabriqués via \texttt{generateWall} et utilisables pour définir les bordures.
     \end{itemize}
 \end{description}
-
-Enfin, les tests unitaires se trouvent dans le dossier  
-\texttt{test/*}, où chaque fonction pure (déplacement, collision, création d’acteurs…)  
-est vérifiée indépendamment.  
