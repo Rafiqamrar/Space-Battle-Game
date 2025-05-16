@@ -13,7 +13,7 @@ exclusivement via l’envoi de messages.
 Les contraintes imposées par l’énoncé sont strictes :
 
 \begin{itemize}
-  \item \emph{Style 100 \% fonctionnel} : absence de \verb|class|,
+  \item \textbf{Style 100 \% fonctionnel} : absence de \verb|class|,
         \verb|this| et \verb|constructor| ; toute transformation d’état doit
         créer une nouvelle valeur (immutabilité) ; les effets de bord sont
         proscrits.
@@ -34,10 +34,10 @@ Le dépôt suit une structure minimaliste et modulaire :
         (\verb|position|, \verb|message|, \verb|actor|, \verb|world|).
   \item \texttt{src/runtime.ts} — boucle principale, buffer \verb|newActors|,
         distribution des messages, filtrage des acteurs obsolètes.
-  \item \texttt{src/moves.ts} — fonctions pures : déplacements, collisions, tirs, mise à jour des acteurs, envoie des messages.
+  \item \texttt{src/moves.ts} — fonctions pures : déplacements, détection des collisions, tirs, mise à jour des acteurs, envoie des messages.
   \item \texttt{src/display.ts} — rendu ASCII via \texttt{terminal-kit}.
   \item \texttt{src/actor\_funcs.ts}, \texttt{src/terrain.ts},
-        \texttt{src/new\_spaceship.ts} — fabrique d’acteurs, génération de décor,
+        \texttt{src/game\_display.ts} — fabrique d’acteurs, génération de décor,
         IA des ennemis et projectiles guidés.
   \item \texttt{test/\*} — tests Jest validant pureté et invariants.
   \item Fichiers racine : \texttt{package.json}, \texttt{Makefile},

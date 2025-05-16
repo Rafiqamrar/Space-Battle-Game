@@ -9,10 +9,11 @@ import { actor, message, position } from "./struct.js";
  * @param dy Déplacement en Y.
  * @returns Nouvelle position après déplacement.
  */
-function position_add(a:position, dx:number, dy:number):position{
-  const pos:position = {
-      x: (a.x+dx),
-      y: (a.y+dy)};
+function position_add(a: position, dx: number, dy: number): position {
+  const pos: position = {
+    x: (a.x + dx),
+    y: (a.y + dy)
+  };
   return pos;
 }
 
@@ -51,10 +52,10 @@ function pickup(a: actor, amount: number): actor {
  */
 function checkPickupConditions(a: actor): actor {
   if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
-      return pickup(a, 30);
+    return pickup(a, 30);
   }
   if (a.health <= 5) {
-      return pickup(a, 10);
+    return pickup(a, 10);
   }
   return a;
 }
@@ -78,6 +79,11 @@ const collide = (actor: actor, damage: number): actor => ({
  * @param act L'acteur à mettre à jour.
  * @returns Un nouvel acteur mis à jour.
  */
+
+function lazyFilterAliveActors(actors: actor[]): () => actor[] {
+  return () =>
+    actors.filter(actor => actor.health > 0);
+}
 
 function update_func(act: actor): actor {
   const initial: actor = {
@@ -229,6 +235,6 @@ function detect_collisions(actors: actor[]): string[] {
 
 
 
-export { move, collide, update_func, send_func, detect_collisions, pickup,checkPickupConditions, position_add };
+export { move, collide, update_func, send_func, detect_collisions, pickup, checkPickupConditions, lazyFilterAliveActors, position_add };
 
 

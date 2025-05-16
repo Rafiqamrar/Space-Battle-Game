@@ -6,7 +6,7 @@ import { default as T } from "terminal-kit";
 
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
-import { send_func, update_func } from "./moves.js";
+import { lazyFilterAliveActors, send_func, update_func } from "./moves.js";
 import { generateWall } from "./terrain.js";
 
 //console.log(T)
@@ -619,6 +619,7 @@ function animate() {
 		}
 
 		wld = checkCollisions(wld);
+		const AliveActors = lazyFilterAliveActors(wld.actors);
 
 		// Si le joueur est mort
 		if (wld.actors[0].health < 0) {
@@ -627,8 +628,8 @@ function animate() {
 		}
 
 		// Mise à jour des acteurs
-		wld.actors = wld.actors.filter(actor => actor.health > 0);
 		wld.actors = wld.actors.map(actor => actor.update(actor));
+		wld.actors = AliveActors();
 		nextPosition();
 		nextPosition2();
 
