@@ -1,5 +1,5 @@
 import {position, actor, world,message} from "./struct.js";
-import {make_actor} from "./actor_funcs.js";
+//import {make_actor} from "./actor_funcs.js";
 import {update_func, detect_collisions} from "./moves.js";
 
 /**

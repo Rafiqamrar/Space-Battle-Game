@@ -1,10 +1,10 @@
 import { world, actor, position } from "./struct.js";
 import { make_actor, generate_wall, make_projectile} from "./actor_funcs.js";
 import { position_add} from "./moves.js";
-import { displayGame } from "./display.js";
+//import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
 import { generateEnemy } from "./game_display.js";
-import {  generateWall } from "./terrain.js";
+//import {  generateWall } from "./terrain.js";
 
 
 //C’est un **buffer temporaire** (file d’attente) dans lequel on stocke **les nouveaux acteurs** à ajouter **pendant** un `tick`.
