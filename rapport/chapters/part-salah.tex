@@ -39,7 +39,7 @@ Le dépôt suit une structure minimaliste et modulaire :
   \item \texttt{src/actor\_funcs.ts}, \texttt{src/terrain.ts},
         \texttt{src/game\_display.ts} — fabrique d’acteurs, génération de décor,
         IA des ennemis et projectiles guidés.
-  \item \texttt{test/\*} — tests Jest validant pureté et invariants.
+  \item \texttt{test/\*} — tests validant la pureté et le bon comportement des entités.
   \item Fichiers racine : \texttt{package.json}, \texttt{Makefile},
         \texttt{tsconfig.json}, etc.
 \end{itemize}
@@ -72,8 +72,10 @@ Le dépôt suit une structure minimaliste et modulaire :
 \end{figure}
 
 Ce schéma met en évidence un \emph{noyau} centré sur
-\texttt{runtime.ts} qui importe un nombre limité d’utilitaires afin d’éviter
-les boucles de dépendance.  Les composants périphériques (affichage, IA,
-génération de décor) interagissent avec le noyau uniquement via l’API publique
-des acteurs et des messages, assurant ainsi un découplage fort et une
-facilité de maintenance.
+\texttt{runtime.ts}, lequel n’importe qu’un petit nombre d’utilitaires
+(\texttt{struct.ts}, \texttt{moves.ts}, \texttt{display.ts}) afin d’éviter
+toute boucle de dépendance.  
+Les modules périphériques (affichage, génération de décor, création de
+nouveaux acteurs) se branchent sur ce noyau exclusivement via l’API publique
+des acteurs et des messages, garantissant un découplage fort et simplifiant la
+maintenance.

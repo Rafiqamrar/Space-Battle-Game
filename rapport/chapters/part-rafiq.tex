@@ -14,7 +14,7 @@ Ces fonctions ne dépendent que de leurs paramètres et ne changent rien en deho
 \noindent
 \begin{minipage}[t]{0.48\textwidth}
 
-\begin{lstlisting}[language=JavaScript]
+\begin{lstlisting}[language=C]
 function update_func(act: actor): actor {
   let newActor: actor = { ...act, mailbox: [] };
   newActor.history = [...act.history];
@@ -64,7 +64,7 @@ Dans notre projet Acting Shooting Star, les fonctions map et reduce jouent un r�
 \begin{center}
   \begin{minipage}[t]{0.48\textwidth}
   \section*{Code TypeScript}
-  \begin{lstlisting}[language=TypeScript]
+  \begin{lstlisting}[language=C]
   // Fonction pure avec reduce
   const calculateTotalHealth = (actors: actor[]): number =>
     actors.reduce((total, { health }) => total + health, 0);
@@ -109,7 +109,7 @@ Dans notre projet Acting Shooting Star, les fonctions map et reduce jouent un r�
 Dans la programmation fonctionnelle, le contrôle d’évaluation désigne la manière dont les expressions sont évaluées : immédiatement, paresseusement (lazily), ou de manière différée (par encapsulation). Dans Acting Shooting Star , nous avons opté pour une évaluation paresseuse, permettant de retarder l’exécution d’une expression jusqu’à ce qu’elle soit réellement nécessaire. Cela optimise les performances en évitant des calculs inutiles et en réduisant la consommation de mémoire. 
 \begin{center}
 \begin{minipage}[t]{0.4\textwidth}
-  \begin{lstlisting}[language=TypeScript, caption=Filtrage paresseux des acteurs vivants]
+  \begin{lstlisting}[language=C, caption=Filtrage paresseux des acteurs vivants]
   function lazyFilterAliveActors(actors: actor[]): () => actor[] {
     return () => actors.filter(actor => actor.health > 0);
   }
