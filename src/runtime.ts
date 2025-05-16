@@ -118,42 +118,10 @@ function runtime(world: world, ticks: number) {
  * 
  * @return Le monde initialisé.
  */
-function initRuntime(): world {
-    const world: world = {
-        actors: [],
-        tick: () => {
-            console.log('World tick simulated.');
-            world.actors.forEach(actor => {
-                const message = { key: "tick", params: [] };
-                actor.mailbox.push(message);
-            });
-            world.actors = world.actors.map(actor => actor.update(actor));
-        }
-    };
-
-    Array.from({ length: 3 }).forEach((_, i) => {
-        const x = 80 + i * 10;
-        const y = 5 + i * 5;
-        world.actors.push(generateEnemy(x, y));
-    });
-
-    Array.from({ length: 4 }).forEach((_, i) => {
-        const x = 80 + i * 20;
-        const y = 15 + i * 15;
-        world.actors.push(generate_wall({ x, y }));
-    });
-
-    Array.from({ length: 4 }).forEach((_, i) => {
-        const x = 20 + i * 20;
-        const y = 25 - i * 15;
-        world.actors.push(generate_wall({ x, y }));
-    });
-
-    return world;
-}
 
 
 
 
 
-export { runtime, initRuntime, world , shoot };
+
+export { runtime, world , shoot };

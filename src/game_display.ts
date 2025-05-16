@@ -16,7 +16,7 @@ import { lazyFilterAliveActors, send_func, update_func } from "./moves.js";
 
 import * as fs from "fs";
 import { make_actor, generate_wall, make_projectile} from "./actor_funcs.js";
-import { initRuntime } from "./runtime.js";
+//import { initRuntime } from "./runtime.js";
 import { move } from "./moves.js";
 export const ScreenBuffer = T.ScreenBuffer;
 let term: any;
@@ -25,6 +25,41 @@ let term: any;
 let viewport: any;
 const sprites: Record<string, any> = {};
 
+
+
+function initRuntime(): world {
+    const world: world = {
+        actors: [],
+        tick: () => {
+            console.log('World tick simulated.');
+            world.actors.forEach(actor => {
+                const message = { key: "tick", params: [] };
+                actor.mailbox.push(message);
+            });
+            world.actors = world.actors.map(actor => actor.update(actor));
+        }
+    };
+
+    Array.from({ length: 3 }).forEach((_, i) => {
+        const x = 80 + i * 10;
+        const y = 5 + i * 5;
+        world.actors.push(generateEnemy(x, y));
+    });
+
+    Array.from({ length: 4 }).forEach((_, i) => {
+        const x = 80 + i * 20;
+        const y = 15 + i * 15;
+        world.actors.push(generate_wall({ x, y }));
+    });
+
+    Array.from({ length: 4 }).forEach((_, i) => {
+        const x = 20 + i * 20;
+        const y = 25 - i * 15;
+        world.actors.push(generate_wall({ x, y }));
+    });
+
+    return world;
+}
 
 function fill_sprites(sprites: Record<string, any>, wld: world) {
 	wld.actors.forEach(actor => {
