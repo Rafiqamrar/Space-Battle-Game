@@ -211,35 +211,33 @@ test('detect_collisions retourne les noms des acteurs en collision', () => {
     expect(typeof wall.send).toBe("function");
   });
 
-  test('checkCollisions applique les effets d’un projectile sur un acteur touché', () => {
-    const pos = { x: 5, y: 5 };
+  test("checkCollisions applique les effets d’un projectile sur un acteur touché", () => {
+    const pos: position = { x: 5, y: 5 };
   
-    // Crée un joueur à la position (5, 5)
-    const player = A.make_actor(pos, "player");
+    const player: actor = A.make_actor(pos, "player");
   
-    // Crée un projectile à la même position
-    const projectile = A.make_actor(pos, "projectile_1");
-    projectile.mailbox = [];
+    const projectile: actor = A.make_actor(pos, "projectile_1");
     projectile.health = 1;
-  
-    // Remplace la fonction send pour qu’elle ajoute dans la mailbox du destinataire
-    projectile.send = (target, msg) => {
-      target.mailbox.push(msg);
+    projectile.actions.collide = (target: actor, dmg: number) => {
+      return {
+        ...target,
+        mailbox: [...target.mailbox, { key: "collide", params: [dmg] }]
+      };
     };
   
-    const world = {
+    const world: world = {
       actors: [player, projectile],
       tick: () => {}
     };
   
-    C.checkCollisions(world);
-  
-  
-    // Le joueur a reçu le message de collision
-    expect(player.mailbox).toEqual([
-      { key: 'collide', params: [10] }
+    const updatedWorld = C.checkCollisions(world);
+
+    const updatedPlayer = updatedWorld.actors.find(a => a.name === "player");
+    expect(updatedPlayer?.mailbox).toEqual([
+      { key: "collide", params: [10] }
     ]);
   });
+  
   
   test('generateWall génère la bonne quantité de murs aux bonnes positions', () => {
     const walls = D.generateWall(5, 2, 4);
