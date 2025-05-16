@@ -627,8 +627,8 @@ function animate() {
 		}
 
 		// Mise à jour des acteurs
-		wld.actors = wld.actors.map(actor => actor.update(actor));
 		wld.actors = lazyFilterAliveActors(wld.actors)();
+		wld.actors = wld.actors.map(actor => actor.update(actor));
 		nextPosition();
 		nextPosition2();
 
