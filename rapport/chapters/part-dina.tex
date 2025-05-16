@@ -24,6 +24,9 @@ La création du projectile se fait via des fonctions comme \texttt{shoot2}, \tex
     \label{tab:touches_actions}
 \end{table} 
 
+Le tableau~\ref{tab:touches_actions} présente de manière synthétique la correspondance entre les touches pressées par l’utilisateur et les actions exécutées dans le jeu. Chaque entrée met en évidence le message envoyé à l’acteur principal et l’effet attendu, qu’il s’agisse d’un déplacement ou d’un tir.
+
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
@@ -53,7 +56,11 @@ La création du projectile se fait via des fonctions comme \texttt{shoot2}, \tex
 
 \end{tikzpicture}
 \caption{Traitement des entrées clavier : déplacement et tir}
+\label{fig:keyboard_flow}
 \end{figure}
+
+La figure~\ref{fig:keyboard_flow} schématise le traitement des entrées clavier. On y observe le parcours d’un message depuis la touche pressée jusqu’à son effet sur le monde : mise à jour de la position ou génération d’un projectile. Cette représentation illustre clairement la logique événementielle au cœur du modèle d’acteurs utilisé dans notre projet.
+
 
 
 \subsection{La gestion des collisions}
@@ -73,7 +80,7 @@ Les murs sont traités de manière particulière : ils ne subissent aucun effet,
     \hline
     Avec un projectile & \texttt{collide [10]} & L’acteur perd 10 PV, le projectile est détruit \\
     \hline
-    Avec un bonus & \texttt{collide [-20]} & L’acteur gagne 20 PV, le bonus est supprimé \\
+    Avec un bonus & \texttt{collide [-20]} & L’acteur gagne 10 PV, le bonus est supprimé \\
     \hline
     Avec un ennemi & \texttt{collide [10]} & L’ennemi perd 10 PV \\
     \hline
@@ -82,6 +89,8 @@ Les murs sont traités de manière particulière : ils ne subissent aucun effet,
     \label{tab:collisions}
 \end{table}
 
+
+Le tableau~\ref{tab:collisions} synthétise les différents cas de collision possibles et les effets associés. Il permet de visualiser rapidement la logique de traitement appliquée en fonction de la nature des acteurs impliqués.
 
 \begin{figure}[H]
 \centering
@@ -102,7 +111,7 @@ Les murs sont traités de manière particulière : ils ne subissent aucun effet,
 \node[object] (ennemi) [below left=of player] {Ennemi};
 
 \node[effect] (pvLoss) [right=of proj] {-10 PV};
-\node[effect] (pvGain) [right=of bonus] {+20 PV};
+\node[effect] (pvGain) [right=of bonus] {+10 PV};
 \node[effect] (repulse) [right=of mur] {Repoussé};
 \node[effect] (damage) [left=of ennemi] {-10 PV ennemi};
 
@@ -120,8 +129,9 @@ Les murs sont traités de manière particulière : ils ne subissent aucun effet,
 
 \end{tikzpicture}
 \caption{Effets des collisions entre acteurs et objets du jeu}
+\label{fig:collisions}
 \end{figure}
-
+La figure~\ref{fig:collisions} illustre graphiquement les interactions possibles entre un acteur principal (le joueur) et différents objets du jeu. Les flèches indiquent les effets déclenchés lors de chaque type de collision.
 
 \subsection{L’affichage et l’interface}
 
