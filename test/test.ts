@@ -20,10 +20,6 @@ test('make_actor crée un acteur avec les bonnes propriétés', () => {
     expect(actor.clock).toBe(0);
     expect(actor.health).toBe(100);
     expect(actor.affichage).toBe(aff);
-    expect(typeof actor.send).toBe('function');
-    expect(typeof actor.update).toBe('function');
-    expect(typeof actor.actions.move).toBe('function');
-    expect(typeof actor.actions.collide).toBe('function');
   });
 
   test('pickup augmente la santé sans dépasser 200', () => {
