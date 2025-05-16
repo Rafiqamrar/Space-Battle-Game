@@ -1,4 +1,29 @@
 #!/usr/bin/env node
+/*
+	The Cedric's Swiss Knife (CSK) - CSK terminal demo
+	
+	Copyright (c) 2009 - 2014 Cédric Ronvel 
+	
+	The MIT License (MIT)
+	
+	Permission is hereby granted, free of charge, to any person obtaining a copy
+	of this software and associated documentation files (the "Software"), to deal
+	in the Software without restriction, including without limitation the rights
+	to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+	copies of the Software, and to permit persons to whom the Software is
+	furnished to do so, subjec	t to the following conditions:
+
+	The above copyright notice and this permission notice shall be included in all
+	copies or substantial portions of the Software.
+
+	THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+	IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+	FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+	AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+	SOFTWARE.
+*/
 
 
 // @ts-ignore
@@ -544,7 +569,10 @@ function checkNextLevel(world: world) {
 	}
 }
 
+
+
 //let animationCounter = 0;
+
 let paused = false;
 const stepSize = 37;
 const stepSnapshots: actor[][] = [];
@@ -561,20 +589,20 @@ function restoreStep(index: number): void {
   if (index < 0 || index >= stepSnapshots.length) return;
 
   const restoredActors = stepSnapshots[index].map(a => ({
-    ...a,
-    mailbox: [...a.mailbox],
-    history: Array.isArray(a.history) ? [...a.history] : { ...a.history },
-    location: { ...a.location },
-    send: a.send,
-    update: a.update,
-    actions: a.actions,
-    affichage: a.affichage
+	...a,
+	mailbox: [...a.mailbox],
+	history: Array.isArray(a.history) ? [...a.history] : { ...a.history },
+	location: { ...a.location },
+	send: a.send,
+	update: a.update,
+	actions: a.actions,
+	affichage: a.affichage
   }));
 
   const newSnapshots = stepSnapshots.slice(0, index + 1);
 
   Object.assign(wld, {
-    actors: restoredActors
+	actors: restoredActors
   });
 
   paused = true;
@@ -584,27 +612,6 @@ function restoreStep(index: number): void {
   animationCounter = index * stepSize + 1;
 }
 
-
-
-/*function restoreStep(index: number) {
-	if (index >= 0 && index < stepSnapshots.length) {
-		wld.actors = stepSnapshots[index].map(a => ({
-			...a,
-			mailbox: [...a.mailbox],
-			history: Array.isArray(a.history) ? [...a.history] : { ...a.history },
-			location: { ...a.location },
-			send: a.send,
-			update: a.update,
-			actions: a.actions,
-			affichage: a.affichage
-		}));
-
-		paused = true;
-		currentStep = index;
-		stepSnapshots.splice(index + 1);
-		animationCounter = index * stepSize + 1;
-	}
-}*/
 
 
 
