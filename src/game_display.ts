@@ -7,21 +7,15 @@ import { default as T } from "terminal-kit";
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
 import { lazyFilterAliveActors, send_func, update_func } from "./moves.js";
-//import { generateWall } from "./terrain.js";
-
-//console.log(T)
-//console.log(T.terminal)
 
 
 
 import * as fs from "fs";
 import { make_actor, generate_wall, make_projectile} from "./actor_funcs.js";
-//import { initRuntime } from "./runtime.js";
 import { move } from "./moves.js";
 export const ScreenBuffer = T.ScreenBuffer;
 let term: any;
 
-// Buffers
 let viewport: any;
 const sprites: Record<string, any> = {};
 
@@ -223,7 +217,6 @@ function init(callback: () => void) {
 		});
 
 		createBackground();
-		//createMainActor();
 
 		term.moveTo.eraseLine.bgWhite.green(1, 1, 'Arrow keys: move the ship - Q/Ctrl-C: Quit\n');
 		term.hideCursor();
@@ -304,10 +297,9 @@ const shoot2 = (act: actor): actor => {
 		move,
 
 		update: (self: actor) => {
-			const updated = move(self, 1, 0); // avance vers la droite
+			const updated = move(self, 1, 0); 
 			const nextClock = updated.clock + 1;
 
-			// Auto-destruction si temps écoulé
 			if (nextClock >= LIFETIME) {
 				return { ...updated, clock: nextClock, health: -1 };
 			}
@@ -331,10 +323,9 @@ const shoot_bonus = (n: number): actor => {
 		move,
 
 		update: (self: actor) => {
-			const updated = move(self, -1, 0); // avance vers la droite
+			const updated = move(self, -1, 0);
 			const nextClock = updated.clock + 1;
 
-			// Auto-destruction si temps écoulé
 			if (nextClock >= LIFETIME) {
 				return { ...updated, clock: nextClock, health: -1 };
 			}
@@ -347,7 +338,7 @@ const shoot_bonus = (n: number): actor => {
 };
 
 const spawn_bonus = (world: world) => {
-	const spriteHeight = 1; // adapte si besoin (ou: bonusAffichage.height)
+	const spriteHeight = 1; 
 	const maxY = viewport.height - spriteHeight;
 
 	const randomY = Math.floor(Math.random() * maxY);
@@ -370,14 +361,10 @@ const shoot3 = (act: actor): actor => {
 	const LIFETIME = 40;
 	projectile.actions = {
 		move,
-		/*update: (self) => {
-			return self.send(self, { key: "move", params: [1, 0] }), self;
-			}*/
 		update: (self: actor) => {
-			const updated = move(self, -1, 0); // avance vers la droite
+			const updated = move(self, -1, 0);
 			const nextClock = updated.clock + 1;
 
-			// Auto-destruction si temps écoulé
 			if (nextClock >= LIFETIME) {
 				return { ...updated, clock: nextClock, health: -1 };
 			}
@@ -446,9 +433,6 @@ function nextPosition() {
 
 function nextPosition2() {
 	wld.actors.forEach(actor => {
-		//if (actor.name=="projectile")
-		//actor.location.x++;
-		//si la projectile sort de l'écran, on le supprime
 		if (actor.location.x > viewport.width || actor.location.x < 0 || actor.location.y > viewport.height || actor.location.y < 0) {
 			if ((actor.name === "projectile") || (actor.name.startsWith("projectile_"))) {
 				actor.health = -1;
@@ -541,12 +525,7 @@ function draw() {
 		}
 	});
 
-	// sprites.main.draw({ dst: viewport, blending: true, wrap: 'both' });
 	const stats = viewport.draw({ delta: true });
-
-	/*term.moveTo.eraseLine.bgWhite.green(1, 1,
-		'Arrow keys: move the ship - Q/Ctrl-C: Quit - Redraw stats: %d cells, %d moves, %d attrs, %d writes\n',
-		stats.cells, stats.moves, stats.attrs, stats.writes);*/
 	const player = wld.actors[0];
 	const playerHealth = player.health;
 	const gameLevel = 1; 
@@ -580,8 +559,6 @@ function checkNextLevel(world: world) {
 }
 
 
-
-//let animationCounter = 0;
 
 let paused = false;
 const stepSize = 37;
@@ -634,12 +611,10 @@ function animate() {
 		draw();
 
 
-		// Mouvement automatique de l’acteur 1 vers acteur 2
 		if (wld.actors[1] && wld.actors[2]) {
 			wld.actors[1].send(wld.actors[2], { key: "move", params: [0, 1] });
 		}
 
-		// Tir des ennemis
 		if (animationCounter % 10 === 0) {
 			wld.actors.forEach(actor => {
 				if (actor.name.startsWith("enemy")) {
@@ -648,20 +623,17 @@ function animate() {
 			});
 		}
 
-		// Apparition bonus
 		if (animationCounter % 105 === 0) {
 			spawn_bonus(wld);
 		}
 
 		wld = checkCollisions(wld);
 
-		// Si le joueur est mort
 		if (wld.actors[0].health < 0) {
 			terminate();
 			return;
 		}
 
-		// Mise à jour des acteurs
 		wld.actors = wld.actors.map(actor => actor.update(actor));
 		wld.actors = lazyFilterAliveActors(wld.actors)();
 		nextPosition();
@@ -686,8 +658,6 @@ function animate() {
 			term.bgBlack.cyan(`Tick : ${animationCounter - 1} | Étape : ${currentStep}`);
 		}
 
-
-		// Fin si plus qu'un acteur
 		if (wld.actors.length === 1) {
 			terminate();
 			return;
@@ -714,10 +684,9 @@ function animate() {
 		if (!paused) {
 			setTimeout(animate, 50);
 		}
-		
-		//setTimeout(animate, 50);
+
 	} else {
-		// Affichage passage de niveau
+
 		term.clear();
 		term.bgBlack();
 		term.white();
@@ -734,7 +703,6 @@ function animate() {
 
 
 generateActorSbuf();
-//generateArrowSbuf();
 generateEnemySbuf();
 generateProjectileSbuf();
 generateProjectile2Sbuf();
@@ -750,7 +718,6 @@ let wld: world = initRuntime();
 const playerAffichage = ScreenBuffer.loadSync('./data/actor.sbuf');
 playerAffichage.fill({ attr: { color: 'magenta', bgColor: 'black' } });
 
-// const pos0: position = { x: 5, y: Math.floor(viewport.height / 2 - playerAffichage.height / 2) };
 const pos0: position = { x: 5, y: 15 };
 const actor0: actor = make_actor(pos0, "PLAYER");
 actor0.affichage = playerAffichage;
