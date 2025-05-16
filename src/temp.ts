@@ -2,68 +2,78 @@ import {position, actor, world,message} from "./struct.js";
 import {make_actor} from "./actor_funcs.js";
 import {update_func, detect_collisions} from "./moves.js";
 
+/**
+ * Met à jour les acteurs du monde après détection et traitement des collisions.
+ *
+ * Cette fonction applique la logique du jeu en fonction des types d'acteurs en collision :
+ * - Collision avec un mur : déplacement de l'acteur vers la gauche. Si l'acteur est un projectile ou un bonus, il est détruit.
+ * - Collision avec un projectile : le projectile est détruit, un message "collide" est envoyé.
+ * - Collision avec un BONUS : le bonus est détruit, un message "collide" est envoyé avec un effet positif.
+ * - Collision avec un ennemi : l'ennemi perd 10 points de vie, un message "collide" est envoyé.
+ *
+ * @param world Le monde contenant tous les acteurs.
+ * @returns Une nouvelle version du monde avec les acteurs mis à jour après collisions.
+ */
+
 function checkCollisions(world: world): world {
-	const newWorld = { ...world, actors: [...world.actors] };
-	const collisions: string[] = detect_collisions(newWorld.actors);
-	const collision_checked: Set<string> = new Set();
+  const collisions = detect_collisions(world.actors);
+  const collisionSet = new Set(collisions);
+  const collision_checked = new Set<string>();
 
-	newWorld.actors = newWorld.actors.map(actor => ({ ...actor }));
+  const updatedActors = world.actors.map(actor => ({ ...actor }));
 
-	newWorld.actors.forEach(actor => {
-		if (!collisions.includes(actor.name)) return;
-		if (collision_checked.has(actor.name)) return;
+  const actorMap = new Map<string, actor>();
+  for (const a of updatedActors) {
+    actorMap.set(a.name, a);
+  }
 
-		newWorld.actors.forEach(other => {
-			if (
-				other.name !== actor.name &&
-				other.location.x === actor.location.x &&
-				other.location.y === actor.location.y
-			) {
-				if (other.name.startsWith("wall")) {
-					actor.location.x -= 1;
-					if (actor.name.includes("projectile")) {
-						actor.health = 0;
-					}
-					if (actor.name.includes("bonus")) {
-						actor.health = 0;
-					}
-					collision_checked.add(actor.name);
-				} else if (other.name.includes("projectile")) {
-					other.send(actor, { key: "collide", params: [10] });
-					other.health = -1;
-					collision_checked.add(actor.name);
-				} else if (other.name.includes("BONUS")) {
-					other.send(actor, { key: "collide", params: [-20] });
-					other.health = -1;
-					collision_checked.add(actor.name);
-				} else if (other.name.includes("enemy")) {
-					other.send(actor, { key: "collide", params: [10] });
-					other.health -= 10;
-					collision_checked.add(actor.name);
-				}
-			}
-		});
-	});
+  for (const actor of updatedActors) {
+    if (!collisionSet.has(actor.name)) continue;
+    if (collision_checked.has(actor.name)) continue;
 
-	return newWorld;
+    for (const other of updatedActors) {
+      if (
+        other.name !== actor.name &&
+        other.location.x === actor.location.x &&
+        other.location.y === actor.location.y
+      ) {
+        const updatedOther = { ...actorMap.get(other.name)! };
+        const updatedActor = { ...actorMap.get(actor.name)! };
+
+        if (other.name.startsWith("wall")) {
+          updatedActor.location = { ...updatedActor.location, x: updatedActor.location.x - 1 };
+          if (updatedActor.name.includes("projectile") || updatedActor.name.includes("bonus")) {
+            updatedActor.health = 0;
+          }
+          actorMap.set(updatedActor.name, updatedActor);
+          collision_checked.add(updatedActor.name);
+        } else if (other.name.includes("projectile")) {
+          updatedOther.send(updatedActor, { key: "collide", params: [10] });
+          updatedOther.health = -1;
+          actorMap.set(updatedOther.name, updatedOther);
+          collision_checked.add(updatedActor.name);
+        } else if (other.name.includes("BONUS")) {
+          updatedOther.send(updatedActor, { key: "collide", params: [-10] });
+          updatedOther.health = -1;
+          actorMap.set(updatedOther.name, updatedOther);
+          collision_checked.add(updatedActor.name);
+        } else if (other.name.includes("enemy")) {
+          updatedOther.send(updatedActor, { key: "collide", params: [10] });
+          updatedOther.health -= 10;
+          actorMap.set(updatedOther.name, updatedOther);
+          collision_checked.add(updatedActor.name);
+        }
+      }
+    }
+  }
+
+  const finalActors = [...actorMap.values()];
+
+  return {
+    ...world,
+    actors: finalActors
+  };
 }
-// Vérifie les collisions entre acteurs et applique les effets
-
-
-
-/*function renderHealthBar(current: number, max: number, width: number): string {
-	const ratio = current / max;
-	const fullBars = Math.floor(ratio * width);
-	const emptyBars = width - fullBars;
-
-	let colorFn = term.green;
-	if (ratio < 0.5) colorFn = term.yellow;
-	if (ratio < 0.25) colorFn = term.red;
-
-	const bar = "█".repeat(fullBars) + " ".repeat(emptyBars);
-	return colorFn(bar);
-}*/
-
 
 
 

@@ -1,7 +1,14 @@
 import { actor, message, position } from "./struct.js";
 
 
-// Additionne une position avec un déplacement
+/**
+ * Calcule une nouvelle position à partir d’une position initiale et d’un déplacement.
+ *
+ * @param a Position de départ.
+ * @param dx Déplacement en X.
+ * @param dy Déplacement en Y.
+ * @returns Nouvelle position après déplacement.
+ */
 function position_add(a:position, dx:number, dy:number):position{
   const pos:position = {
       x: (a.x+dx),
@@ -10,21 +17,38 @@ function position_add(a:position, dx:number, dy:number):position{
 }
 
 
-//Action de déplacement d’un acteur
+/**
+ * Action de déplacement d’un acteur : retourne une copie avec une position mise à jour.
+ *
+ * @param act L’acteur à déplacer.
+ * @param dx Déplacement horizontal.
+ * @param dy Déplacement vertical.
+ * @returns Un nouvel acteur déplacé.
+ */
 const move = (act: actor, dx: number, dy: number): actor => ({
   ...act,
   location: position_add(act.location, dx, dy)
 });
 
 
-//Ajoute des points de vie à un acteur
+/**
+ * Augmente la santé d’un acteur sans dépasser 200.
+ *
+ * @param a L’acteur recevant des points de vie.
+ * @param amount Le nombre de points de vie à ajouter.
+ * @returns Un nouvel acteur avec santé mise à jour.
+ */
 function pickup(a: actor, amount: number): actor {
   const newHealth = Math.min(200, a.health + amount);
   return { ...a, health: newHealth };
 }
 
-
-// Vérifie les conditions pour ajouter des points de vie à un acteur
+/**
+ * Vérifie si un acteur remplit les conditions pour recevoir un bonus de santé.
+ *
+ * @param a L’acteur à tester.
+ * @returns Un acteur avec sa santé augmentée si conditions remplies.
+ */
 function checkPickupConditions(a: actor): actor {
   if (a.location.x % 7 === 0 && a.location.y % 4 === 0) {
       return pickup(a, 30);
@@ -33,52 +57,87 @@ function checkPickupConditions(a: actor): actor {
       return pickup(a, 10);
   }
   return a;
-
 }
 
+/**
+ * Applique des dégâts à un acteur.
+ *
+ * @param actor L’acteur ciblé.
+ * @param damage Le nombre de points de vie à retirer.
+ * @returns Un nouvel acteur avec la santé réduite.
+ */
+const collide = (actor: actor, damage: number): actor => ({
+  ...actor,
+  health: actor.health - damage
+});
 
-// Message de collision
-const collide = (actor: actor, damage: number) => {
-  const newAct: actor = actor;
-  newAct.health -= damage;
-  return newAct;
-};
+/**
+ * Met à jour un acteur en traitant sa boîte aux lettres, son horloge et son historique.
+ * Applique les actions associées à chaque message si elles existent.
+ *
+ * @param act L'acteur à mettre à jour.
+ * @returns Un nouvel acteur mis à jour.
+ */
 
-
-//Met à jour l’état d’un acteur à chaque tick
 function update_func(act: actor): actor {
-  let newActor: actor = { ...act, mailbox: [] };
-  newActor.history = act.history;
-  newActor.history[act.clock] = act.mailbox;
-  newActor.clock = act.clock + 1;
-  // Process all messages in the mailbox
-  act.mailbox.forEach(msg => {
-    if (msg.key in act.actions) {
-      newActor = act.actions[msg.key](newActor, ...msg.params);
-    }
-  });
-  if (newActor.actions.update) {
-    newActor = newActor.actions.update(newActor);
-  }
-  newActor = checkPickupConditions(newActor);
-  return newActor;
+  const initial: actor = {
+    ...act,
+    mailbox: [],
+    history: { ...act.history, [act.clock]: act.mailbox },
+    clock: act.clock + 1
+  };
+
+  const updatedAfterMessages = act.mailbox.reduce((acc, msg) => {
+    const action = act.actions[msg.key];
+    return typeof action === "function"
+      ? action(acc, ...msg.params)
+      : acc;
+  }, initial);
+
+  const updatedFinal = typeof updatedAfterMessages.actions.update === "function"
+    ? updatedAfterMessages.actions.update(updatedAfterMessages)
+    : updatedAfterMessages;
+
+  return checkPickupConditions(updatedFinal);
 }
 
 
-//// Envoie d'un message à un acteur 
+/**
+ * Ajoute un message à la boîte aux lettres d’un acteur.
+ * Fonction impérative (non fonctionnelle) : modifie l’acteur en place.
+ *
+ * @param act1 L’acteur recevant le message.
+ * @param msg Le message à ajouter.
+ */
 
 function send_func(act1: actor, msg: message): void {
   act1.mailbox.push(msg);
 }
 
-
-// Calcule le déterminant 
+/** 
+ * Calcule le déterminant d’une matrice 2x2.
+ *
+ * @param a Coefficient ligne 1 colonne 1.
+ * @param b Coefficient ligne 1 colonne 2.
+ * @param c Coefficient ligne 2 colonne 1.
+ * @param d Coefficient ligne 2 colonne 2.
+ * @returns Le déterminant ad - bc.
+ */
 function det(a: number, b: number, c: number, d: number): number {
   return a * d - b * c;
 }
 
 
-// Fonction pour résoudre les équations
+/**
+ * Détermine si deux segments [p1,p2] et [p3,p4] s’intersectent.
+ *
+ * @param p1 Premier point du segment 1.
+ * @param p2 Deuxième point du segment 1.
+ * @param p3 Premier point du segment 2.
+ * @param p4 Deuxième point du segment 2.
+ * @returns Vrai si les segments s’intersectent, faux sinon.
+ */
+
 function doIntersect(p1: position, p2: position, p3: position, p4: position): boolean {
   // Calcul des coefficients du système
   const dx1 = p2.x - p1.x;
@@ -96,69 +155,76 @@ function doIntersect(p1: position, p2: position, p3: position, p4: position): bo
   return t >= 0 && t <= 1 && s >= 0 && s <= 1;
 }
 
-
-// Vérifie l'intersection
+/**
+ * Vérifie si deux segments définis par des tableaux de positions s’intersectent.
+ *
+ * @param p1 Tableau [début, fin] du premier segment.
+ * @param p2 Tableau [début, fin] du deuxième segment.
+ * @returns Vrai si les segments s’intersectent.
+ */
 function is_interssected(p1: position[], p2: position[]) {
   return doIntersect(p1[0], p1[1], p2[0], p2[1]);
 }
 
-
-//Transforme un tableau [x, y] en position {x, y}
+/**
+ * Transforme un tableau de coordonnées [x, y] en objet position.
+ *
+ * @param position Tableau de deux entiers [x, y].
+ * @returns Un objet { x, y }.
+ */
 function transform(position: number[]) {
   return { x: position[0], y: position[1] };
 }
 
 
-// Détecte les collisions d’acteurs sur la même position
+
+/**
+ * Détecte dynamiquement les collisions basées sur l'intersection des trajectoires de déplacement.
+ * @param actors Liste des acteurs à analyser.
+ * @returns Les noms des acteurs en collision potentielle.
+ */
 function detect_collisions_dynamicly(actors: actor[]): string[] {
-  const list: actor[] = [];
-  actors.forEach((a1, i) => {
-    actors.forEach((a2, j) => {
-      
-      if (j <= i) return;
-      const move1 = a1.mailbox.find(item => item.key === "move");
-      const move2 = a2.mailbox.find(item => item.key === "move");
+  const pairs = actors.flatMap((a1, i) =>
+    actors.slice(i + 1).map(a2 => [a1, a2] as [actor, actor])
+  );
 
-      if (!move1 || !move2) return;
-      
-      if (
-        is_interssected(
-          [a1.location, transform(move1.params)],
-          [a2.location, transform(move2.params)]
-        )
-      ) {
-        list.push(a1);
-        list.push(a2);
-      }
-    });
+  const collided = pairs.filter(([a1, a2]) => {
+    const move1 = a1.mailbox.find(item => item.key === "move");
+    const move2 = a2.mailbox.find(item => item.key === "move");
+
+    if (!move1 || !move2) return false;
+
+    return is_interssected(
+      [a1.location, transform(move1.params)],
+      [a2.location, transform(move2.params)]
+    );
   });
 
-  return list.map(actor => actor.name);
+  const names = collided.flatMap(([a1, a2]) => [a1.name, a2.name]);
+  return Array.from(new Set(names));
 }
 
+/**
+ * Détecte les collisions d'acteurs partageant la même position.
+ * @param actors Liste des acteurs.
+ * @returns Tableau des noms d'acteurs en collision.
+ */
 
-// Détecte les collisions d’acteurs 
+
 function detect_collisions(actors: actor[]): string[] {
-  const positions: { [key: string]: string } = {};
-  // positions : associe une position "x,y" => au nom de l'acteur qui y est déjà
-
-  const collided: Set<string> = new Set();
-  // collided : contiendra les noms des acteurs en collision (sans doublons)
-
-  actors.forEach(actor => {
+  const result = actors.reduce<{ positions: Record<string, string>, collided: Set<string> }>((acc, actor) => {
     const key = `${actor.location.x},${actor.location.y}`;
-    if (positions[key]) {
-      collided.add(actor.name);
-      collided.add(positions[key]);
+    if (acc.positions[key]) {
+      acc.collided.add(actor.name);
+      acc.collided.add(acc.positions[key]);
     } else {
-      positions[key] = actor.name;
+      acc.positions[key] = actor.name;
     }
-  });
+    return acc;
+  }, { positions: {}, collided: new Set() });
 
-  return Array.from(collided); // on retourne la liste des acteurs en collision
+  return Array.from(result.collided);
 }
-
-
 
 
 
