@@ -22,40 +22,49 @@ function checkCollisions(world: world): world {
 
 	const newActors = world.actors.map(actor => {
 		if (!collisions.includes(actor.name) || collision_checked.has(actor.name)) {
-			return { ...actor, mailbox: [...actor.mailbox] }; // copie simple
+			return { ...actor, mailbox: [...actor.mailbox] };
 		}
 
-		let updatedActor = { ...actor, location: { ...actor.location }, mailbox: [...actor.mailbox] };
+		const base = { ...actor, location: { ...actor.location }, mailbox: [...actor.mailbox] };
 
-		world.actors.forEach(other => {
+		const updated = world.actors.reduce((acc, other) => {
 			if (
 				other.name !== actor.name &&
 				other.location.x === actor.location.x &&
 				other.location.y === actor.location.y
 			) {
 				if (other.name.startsWith("wall")) {
-					updatedActor.location.x -= 1;
-					if (actor.name.includes("projectile") || actor.name.includes("bonus")) {
-						updatedActor.health = 0;
-					}
 					collision_checked.add(actor.name);
-				}
-				else if (other.name.includes("projectile")) {
-					updatedActor.mailbox.push({ key: "collide", params: [10] });
+					const newHealth = actor.name.includes("projectile") || actor.name.includes("bonus") ? 0 : acc.health;
+					return {
+						...acc,
+						location: { ...acc.location, x: acc.location.x - 1 },
+						health: newHealth
+					};
+				} else if (other.name.includes("projectile")) {
 					collision_checked.add(actor.name);
-				}
-				else if (other.name.includes("BONUS")) {
-					updatedActor.mailbox.push({ key: "collide", params: [-10] });
+					return {
+						...acc,
+						mailbox: [...acc.mailbox, { key: "collide", params: [10] }]
+					};
+				} else if (other.name.includes("BONUS")) {
 					collision_checked.add(actor.name);
-				}
-				else if (other.name.includes("enemy")) {
-					updatedActor.mailbox.push({ key: "collide", params: [10] });
+					return {
+						...acc,
+						mailbox: [...acc.mailbox, { key: "collide", params: [-10] }]
+					};
+				} else if (other.name.includes("enemy")) {
 					collision_checked.add(actor.name);
+					return {
+						...acc,
+						mailbox: [...acc.mailbox, { key: "collide", params: [10] }]
+					};
 				}
 			}
-		});
+			return acc;
+		}, base);
 
-		return updatedActor;
+		return updated;
 	});
 
 	return {
@@ -63,6 +72,5 @@ function checkCollisions(world: world): world {
 		actors: newActors
 	};
 }
-
 
 export {checkCollisions};
