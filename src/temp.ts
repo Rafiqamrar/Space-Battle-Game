@@ -20,7 +20,7 @@ function checkCollisions(world: world): world {
   const collisionSet = new Set(collisions);
   const collision_checked = new Set<string>();
 
-  let updatedActors = world.actors.map(actor => ({ ...actor }));
+  const updatedActors = world.actors.map(actor => ({ ...actor }));
 
   const actorMap = new Map<string, actor>();
   for (const a of updatedActors) {
