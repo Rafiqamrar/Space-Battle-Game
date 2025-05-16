@@ -4,27 +4,7 @@
 
 \section{Introduction}
 
-Le projet proposé consiste à \textbf{concevoir en TypeScript une bibliothèque
-d’acteurs} servant de base à un petit shoot’em up ASCII jouable dans un
-terminal.  Chaque acteur est une structure immutable mise à jour de façon
-synchronisée à chaque \textit{tick} de l’horloge globale, et communique
-exclusivement via l’envoi de messages.
-
-Les contraintes imposées par l’énoncé sont strictes :
-
-\begin{itemize}
-  \item \textbf{Style 100 \% fonctionnel} : absence de \verb|class|,
-        \verb|this| et \verb|constructor| ; toute transformation d’état doit
-        créer une nouvelle valeur (immutabilité) ; les effets de bord sont
-        proscrits.
-  \item \textbf{Modules ESM TypeScript} compilables via \texttt{tsconfig.json}.
-  \item \textbf{Affichage ASCII} basé sur la bibliothèque
-        \texttt{terminal-kit}.
-  \item \textbf{Retour dans le temps} : grâce au stockage de snapshots
-        immutables, le joueur (ou un outil de débogage) doit pouvoir restaurer
-        instantanément l’état du monde à un tick antérieur.
-\end{itemize}
-
+LCe projet a pour objectif de concevoir un jeu en TypeScript basé sur un modèle d’acteurs. Chaque entité du jeu (comme le joueur ou les ennemis) est représentée par un acteur autonome, capable de recevoir, traiter et envoyer des messages. Le déroulement du jeu est rythmé par une horloge globale qui synchronise les actions de tous les acteurs à chaque tick. Cette approche permet d’organiser le comportement du monde du jeu de manière claire et modulaire, en s’inspirant du paradigme fonctionnel et du modèle de programmation pure.
 \section{Architecture du projet}
 
 Le dépôt suit une structure minimaliste et modulaire :
