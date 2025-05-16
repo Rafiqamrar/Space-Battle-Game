@@ -54,7 +54,7 @@ Le fonctionnement du système repose sur une logique transactionnelle : à chaqu
 
 \paragraph{Déroulement d’un tick:}
 
-Concrètement, à chaque tick, le fonctionnement de chaque acteur suit les étapes suivantes :
+Concrètement, à chaque tick, le fonctionnement de chaque acteur suit les étapes suivantes (voir figure~\ref{fig:actor_transaction_model}) :
 
 \begin{itemize}
   \item Le moteur appelle la fonction \texttt{update} de l’acteur.
@@ -68,7 +68,7 @@ Concrètement, à chaque tick, le fonctionnement de chaque acteur suit les étap
     \item Les messages traités sont ajoutés dans \texttt{history}.
   \end{itemize}
 \end{itemize}
-% Schéma explicatif du modèle transactionnel des acteurs
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
@@ -79,21 +79,19 @@ Concrètement, à chaque tick, le fonctionnement de chaque acteur suit les étap
   every node/.style={font=\small}
 ]
 
-% Noeuds principaux
+
 \node[actor] (actor) {Acteur};
 \node[msg, above left=of actor] (msg1) {Message "move"};
 \node[msg, above=of actor] (msg2) {Message "collide"};
 \node[action, right=of actor] (act1) {Action exécutée};
 \node[actor, right=of act1, fill=blue!20] (actor2) {Nouvel acteur};
 
-% Flèches
 \draw[arrow] (msg1) -- (actor);
 \draw[arrow] (msg2) -- (actor);
-%\draw[arrow] (actor) -- node[above] {update()} (act1);
+
 \draw[arrow] (actor) -- node[pos=0.2, above] {update()} (act1);
 \draw[arrow] (act1) -- (actor2);
 
-% Historique et état final
 \node[msg, below=of actor2] (history) {\texttt{history[]} mis à jour};
 \node[msg, below=of actor] (mailbox) {\texttt{mailbox[]} vidée};
 \node[msg, below=of act1] (clock) {\texttt{clock++}};
