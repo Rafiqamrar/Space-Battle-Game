@@ -147,13 +147,3 @@ Enfin, en appuyant sur la touche "p", l'animation reprend à partir de l'étape 
 L'un des défis majeurs du système de retour dans le temps est que, lorsqu'un joueur souhaite restaurer une période, l'état du jeu est uniquement rétabli au premier tick de cette période. Cela signifie que si un joueur modifie son état durant une période de 30 ticks, il ne pourra pas revenir à un état spécifique au cours de cette période, mais sera ramené directement au tout début de la période choisie.
 
 Il est possible que cette limitation soit frustrante dans certaines situations où le joueur mage toutes les actions et décisions qu’il prenait à un instant donné de la période en question, mais elles ne correspondraient pas au premier tick. Par exemple, si un joueur acquiert des points de vie dans une partie à un certain moment de la période, mais qu’il veut revenir à l’un de ces états plus récents sans aller jusqu’au début.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-La fonction `checkCollisions(world)` est écrite dans un style fonctionnel raisonné :
-- Aucun effet de bord global (tout est local à la fonction).
-- Aucune mutation de l’objet `world` original.
-- Toutes les modifications sont appliquées à des copies (`{ ...actor }`).
-- L'état du jeu est reconstruit et retourné à partir d'un `Map` local.
-
-Même si elle utilise des boucles `for`, elles sont contrôlées et n’altèrent pas l’extérieur. Ce compromis permet de conserver la logique exacte du jeu (collisions, gestion de la santé, suppression des projectiles), ce qui n'était pas possible dans une version strictement pure avec `reduce()`.
-
-Ce style est donc **fonctionnel dans la pratique** et respecte les principes fondamentaux : immuabilité, non-mutation de l’état partagé, et retour d’une nouvelle valeur.

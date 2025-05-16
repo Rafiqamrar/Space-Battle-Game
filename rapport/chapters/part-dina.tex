@@ -137,13 +137,15 @@ La figure~\ref{fig:collisions} illustre graphiquement les interactions possibles
 
 L'affichage constitue une partie essentielle de notre projet, car il permet une représentation visuelle en temps réel de l’état du monde, des déplacements et des interactions entre les acteurs. Pour cela, nous avons utilisé la bibliothèque \texttt{terminal-kit}, et plus précisément l’objet \texttt{ScreenBuffer}, qui permet d'afficher et manipuler graphiquement des éléments dans un terminal.
 
-Chaque acteur (joueur, ennemis, projectiles, murs, bonus) possède un champ \texttt{affichage} dans sa structure. Ce champ contient un sprite chargé depuis un fichier \texttt{.sbuf} correspondant à une représentation visuelle de l’acteur. Ces fichiers sont générés à partir de fichiers texte contenant le dessin de chaque entité (par exemple, \texttt{enemy.txt}, \texttt{bonus.txt}, etc.).
+L’affichage a été l’un des aspects les plus complexes à mettre en place dans notre projet, car il devait à la fois être lisible, fluide, et compatible avec un terminal. Au départ, nous avons rencontré des difficultés pour afficher correctement certains éléments comme les murs, les bonus ou les projectiles : certains ne s’affichaient pas, ou n’étaient pas positionnés comme attendu. Cela provenait souvent d’erreurs dans les fichiers .sbuf, de mauvaises coordonnées, ou de sprites mal chargés.
 
-À chaque tick, la fonction \texttt{draw()} est appelée pour redessiner l’ensemble de la scène. Elle parcourt tous les acteurs du monde, et appelle leur méthode \texttt{draw()} via leur \texttt{affichage}, en les plaçant à leur position actuelle sur le viewport.
+Nous avons progressivement résolu ces problèmes en structurant l’affichage dans un fichier dédié \texttt{game\_display.ts} et en standardisant le format des sprites pour chaque acteur. Il a aussi fallu adapter le ScreenBuffer de terminal-kit pour redessiner efficacement la scène à chaque tick, sans effet de clignotement.
 
-Une barre de vie dynamique est également affichée en haut de l’écran pour représenter visuellement la santé actuelle du joueur. Sa couleur varie selon le niveau de santé : verte (santé élevée), jaune (santé moyenne), ou rouge (santé critique). Elle est générée par la fonction \texttt{renderHealthBar()}.
+\texttt{Autre défi} : synchroniser correctement le dessin avec les positions des acteurs. Plusieurs tests ont été faits pour ajuster les coordonnées d’ancrage, corriger les décalages visuels, et améliorer la visibilité des entités.
 
-Enfin, des touches clavier permettent à l’utilisateur d’interagir avec le jeu en temps réel. Les touches fléchées déplacent le joueur, la touche \texttt{v} permet de tirer, tandis que \texttt{p}, \texttt{b}, ou les chiffres permettent d’utiliser les fonctionnalités de retour dans le temps.
+Enfin, pour rendre l’interface plus interactive, nous avons ajouté une barre de vie dynamique en haut de l’écran, avec un changement de couleur selon le niveau de PV. L’intégration des touches clavier et la gestion du retour dans le temps ont nécessité de rendre l’affichage compatible avec des états restaurés, ce qui impliquait de bien gérer les effets visuels post-restauration.
+
+Tous ces ajustements ont été faits de manière incrémentale, en testant régulièrement le rendu dans le terminal, jusqu’à obtenir une interface stable, cohérente et agréable à lire.
 
 \begin{figure}[H]
     \centering
