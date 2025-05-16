@@ -1,79 +1,79 @@
 %======================================================================
-%  PARTIE 2 — Sections 1, 2.1 et 2.2
+%  SECTION 1 — INTRODUCTION
 %======================================================================
 
-\section{Introduction} % 1
-\label{sec:part-salah}
+\section{Introduction}
 
-Ce projet démontre la mise en œuvre pratique d’un \textbf{modèle d’acteurs}
-écrit en TypeScript pour un petit jeu d’arcade en terminal.
-L’objectif pédagogique est triple :
+Le projet proposé consiste à \textbf{concevoir en TypeScript une bibliothèque
+d’acteurs} servant de base à un petit shoot’em up ASCII jouable dans un
+terminal.  Chaque acteur est une structure immuable mise à jour de façon
+synchronisée à chaque \textit{tick} de l’horloge globale, et communique
+exclusivement via l’envoi de messages.
 
-\begin{enumerate}
-  \item Illustrer l’usage de la \emph{programmation fonctionnelle} dans un 
-        contexte interactif ;
-  \item Montrer comment le modèle d’acteurs facilite la concurrence et la
-        suppression des états partagés ;
-  \item Fournir un cas d’étude réutilisable lors de travaux dirigés en
-        architecture logicielle et conception de jeux.
-\end{enumerate}
+Les contraintes imposées par l’énoncé sont strictes :
 
-\section{Architecture générale du projet} % 2
-\label{sec:architecture}
+\begin{itemize}
+  \item \emph{Style 100 \% fonctionnel} : absence de \verb|class|,
+        \verb|this| et \verb|constructor| ; toute transformation d’état doit
+        créer une nouvelle valeur (immutabilité) ; les effets de bord sont
+        proscrits.
+  \item \textbf{Modules ESM TypeScript} compilables via \texttt{tsconfig.json}.
+  \item \textbf{Affichage ASCII} basé sur la bibliothèque
+        \texttt{terminal-kit}.
+  \item \textbf{Retour dans le temps} : grâce au stockage de snapshots
+        immuables, le joueur (ou un outil de débogage) doit pouvoir restaurer
+        instantanément l’état du monde à un tick antérieur.
+\end{itemize}
 
-\subsection{Description des fichiers principaux} % 2.1
-\label{sec:fichiers}
+\section{Architecture du projet}
 
-\begin{center}
-\begin{tabular}{@{}lp{10cm}@{}}
-\textbf{Fichier / dossier} & \textbf{Rôle} \\\midrule
-\verb|src/struct.ts| & Définitions des types fondamentaux (\verb|position|,
-\verb|message|, \verb|actor|, \verb|world|). \\
-\verb|src/actor_funcs.ts| & Fabriques (\verb|make_actor|, \verb|make_projectile|),
-génération de murs et d’ennemis. \\
-\verb|src/moves.ts| & Fonctions pures : déplacement, tir, collision, soin,
-mise à jour (\verb|update_func|). \\
-\verb|src/runtime.ts| & Boucle principale : traitement des \verb|ticks|,
-buffer \verb|new_actors_buffer|, gestion des messages. \\
-\verb|src/display.ts| & Rendu ASCII via \texttt{terminal-kit}. \\
-\verb|src/terrain.ts| & Construction du décor (murs, bonus). \\
-\verb|src/new_spaceship.ts| & IA des ennemis et projectiles intelligents. \\
-\verb|test/*| & Tests unitaires (Jest) validant pureté et invariants. \\
-\verb|package.json| & Dépendances, scripts (\verb|npm test|, \verb|npm start|). \\
-\end{tabular}
-\end{center}
+Le dépôt suit une structure minimaliste et modulaire :
 
-\subsection{Interactions entre les composants} % 2.2
-\label{sec:interactions}
+\begin{itemize}
+  \item \texttt{src/struct.ts} — définitions des types clés
+        (\verb|position|, \verb|message|, \verb|actor|, \verb|world|).
+  \item \texttt{src/runtime.ts} — boucle principale, buffer \verb|newActors|,
+        distribution des messages, filtrage des acteurs obsolètes.
+  \item \texttt{src/moves.ts} — fonctions pures : déplacements, collisions, tirs, mise à jour des acteurs, envoie des messages.
+  \item \texttt{src/display.ts} — rendu ASCII via \texttt{terminal-kit}.
+  \item \texttt{src/actor\_funcs.ts}, \texttt{src/terrain.ts},
+        \texttt{src/new\_spaceship.ts} — fabrique d’acteurs, génération de décor,
+        IA des ennemis et projectiles guidés.
+  \item \texttt{test/\*} — tests Jest validant pureté et invariants.
+  \item Fichiers racine : \texttt{package.json}, \texttt{Makefile},
+        \texttt{tsconfig.json}, etc.
+\end{itemize}
 
-\begin{enumerate}
-  \item \textbf{Cycle de vie}  
-        À chaque \emph{tick}, \verb|runtime.ts| appelle la fonction
-        \verb|update| de chaque \verb|actor| qui \emph{consomme} son
-        \verb|mailbox| puis renvoie sa nouvelle version.  Les acteurs créés
-        dynamiquement sont d’abord poussés dans \verb|new_actors_buffer| afin
-        d’éviter toute mutation concurrente de la liste principale.
+\begin{figure}[H]
+  \centering
+  % ------------------------------------------------------------------
+  % Figure : arbre de dépendances (Graphviz)
+  % ------------------------------------------------------------------
+  % 1. Créez un fichier  fig/deps.dot  contenant :
+  %
+  % digraph deps {
+  %   node [shape=box, fontname="Helvetica"];
+  %   runtime   -> {struct moves display};
+  %   moves     -> struct;
+  %   display   -> struct;
+  %   actorfunc -> {struct moves};
+  %   terrain   -> {struct struct actorfunc};
+  %   spaceship -> {struct moves};
+  % }
+  %
+  % 2. Générez le PDF :
+  %    dot -Tpdf fig/deps.dot -o fig/deps.pdf
+  %
+  % 3. Placez le PDF dans fig/ puis décommentez la ligne ci-dessous.
+  % ------------------------------------------------------------------
+  \includegraphics[width=.8\linewidth]{fig/deps.pdf}
+  \caption{Arbre de dépendances simplifié entre modules du projet.}
+  \label{fig:deps}
+\end{figure}
 
-  \item \textbf{Envoi de messages}  
-        Les actions telles que \verb|shoot| ou \verb|collide| n’écrivent pas
-        directement dans l’état ciblé ; elles placent un objet \verb|message|
-        dans la boîte du destinataire.  La cohérence est ainsi garantie sans
-        verrou.
-
-  \item \textbf{Affichage découplé}  
-        Le moteur transmet simplement la liste d’acteurs à
-        \verb|displayGame|.  Cet isolat autorise, par simple injection,
-        l’utilisation ultérieure d’un moteur graphique WebGL sans toucher au
-        cœur logique.
-
-  \item \textbf{Instantanés temporels}  
-        Le dictionnaire \verb|history| (indice: numéro de tick $\rightarrow$
-        tableau de messages) sert de base au \emph{rollback}.  Une restauration
-        reconstitue le \verb|world| à partir des états figés, sans recalcul
-        intégral, ce qui prouve l’efficacité de l’immutabilité dans la gestion
-        d’états chronologiques.
-\end{enumerate}
-
-L’architecture, tout en restant compacte, offre ainsi un canevas robuste pour
-explorer la concurrence sans verrous et la programmation fonctionnelle au
-sein d’applications interactives.
+Ce schéma met en évidence un \emph{noyau} centré sur
+\texttt{runtime.ts} qui importe un nombre limité d’utilitaires afin d’éviter
+les boucles de dépendance.  Les composants périphériques (affichage, IA,
+génération de décor) interagissent avec le noyau uniquement via l’API publique
+des acteurs et des messages, assurant ainsi un découplage fort et une
+facilité de maintenance.
