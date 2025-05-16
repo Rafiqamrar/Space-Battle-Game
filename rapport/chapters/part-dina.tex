@@ -23,6 +23,39 @@ La création du projectile se fait via des fonctions comme \texttt{shoot2}, \tex
     \caption{Correspondance entre les touches et les actions du joueur}
     \label{tab:touches_actions}
 \end{table} 
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.5cm and 2.5cm,
+  every node/.style={font=\small},
+  box/.style={draw, rectangle, rounded corners, fill=blue!10, minimum width=2.8cm, minimum height=0.8cm},
+  message/.style={draw, rectangle, fill=orange!20, minimum height=0.6cm},
+  every path/.style={>=Stealth}
+]
+
+\node[box] (key) {\texttt{Touche clavier}};
+\node[message] (msg1) [right=of key] {\texttt{move [dx, dy]}};
+\node[box] (move) [right=of msg1] {\texttt{move(actor, dx, dy)}};
+\node[box] (update) [below=of move] {\texttt{new actor}};
+
+\node[message] (msg2) [below=of key] {\texttt{shoot}};
+\node[box] (shoot) [right=of msg2] {\texttt{make\_projectile()}};
+\node[box] (projectile) [right=of shoot] {\texttt{projectile actor}};
+
+\draw[->] (key) -- (msg1);
+\draw[->] (msg1) -- (move);
+\draw[->] (move) -- (update);
+
+\draw[->] (key) -- (msg2);
+\draw[->] (msg2) -- (shoot);
+\draw[->] (shoot) -- (projectile);
+
+\end{tikzpicture}
+\caption{Traitement des entrées clavier : déplacement et tir}
+\end{figure}
+
+
 \subsection{La gestion des collisions}
 
 La détection et le traitement des collisions constituent un aspect fondamental du projet. Chaque acteur occupe une position unique sur le plateau, et lorsqu’un acteur tente d’occuper une case déjà occupée, une collision est détectée.
@@ -50,6 +83,46 @@ Les murs sont traités de manière particulière : ils ne subissent aucun effet,
 \end{table}
 
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.5cm and 1.8cm,
+  every node/.style={font=\small},
+  actor/.style={circle, draw=black, fill=red!20, minimum size=1cm},
+  object/.style={circle, draw=black, fill=gray!20, minimum size=1cm},
+  effect/.style={rectangle, draw=black, fill=green!10, minimum width=2.5cm},
+  every path/.style={>=Stealth}
+]
+
+\node[actor] (player) {Joueur};
+
+\node[object] (proj) [above right=of player] {Projectile};
+\node[object] (bonus) [right=of player] {Bonus};
+\node[object] (mur) [below right=of player] {Mur};
+\node[object] (ennemi) [below left=of player] {Ennemi};
+
+\node[effect] (pvLoss) [right=of proj] {-10 PV};
+\node[effect] (pvGain) [right=of bonus] {+20 PV};
+\node[effect] (repulse) [right=of mur] {Repoussé};
+\node[effect] (damage) [left=of ennemi] {-10 PV ennemi};
+
+\draw[->] (player) -- (proj);
+\draw[->] (proj) -- (pvLoss);
+
+\draw[->] (player) -- (bonus);
+\draw[->] (bonus) -- (pvGain);
+
+\draw[->] (player) -- (mur);
+\draw[->] (mur) -- (repulse);
+
+\draw[->] (player) -- (ennemi);
+\draw[->] (ennemi) -- (damage);
+
+\end{tikzpicture}
+\caption{Effets des collisions entre acteurs et objets du jeu}
+\end{figure}
+
+
 \subsection{L’affichage et l’interface}
 
 L'affichage constitue une partie essentielle de notre projet, car il permet une représentation visuelle en temps réel de l’état du monde, des déplacements et des interactions entre les acteurs. Pour cela, nous avons utilisé la bibliothèque \texttt{terminal-kit}, et plus précisément l’objet \texttt{ScreenBuffer}, qui permet d'afficher et manipuler graphiquement des éléments dans un terminal.
@@ -70,3 +143,6 @@ Enfin, des touches clavier permettent à l’utilisateur d’interagir avec le j
 \end{figure}
 
 La figure~\ref{fig:terminal_view} illustre une scène du jeu. On y distingue plusieurs projectiles en rouge, les murs fixes en gris, des bonus (coeurs verts), ainsi que la barre de vie du joueur en haut à gauche. Le niveau de jeu et le compteur de ticks sont également visibles en haut de l’écran. Cet affichage offre un aperçu immédiat de l’état du monde, facilitant à la fois le débogage et le suivi des interactions entre les acteurs.
+
+
+
