@@ -15,16 +15,17 @@ import {update_func, detect_collisions} from "./moves.js";
  * @returns Une nouvelle version du monde avec les acteurs mis à jour après collisions.
  */
 
+
 function checkCollisions(world: world): world {
 	const collisions: string[] = detect_collisions(world.actors);
 	const collision_checked: Set<string> = new Set();
 
 	const newActors = world.actors.map(actor => {
 		if (!collisions.includes(actor.name) || collision_checked.has(actor.name)) {
-			return actor;
+			return { ...actor, mailbox: [...actor.mailbox] }; // copie simple
 		}
 
-		let updatedActor = { ...actor };
+		let updatedActor = { ...actor, location: { ...actor.location }, mailbox: [...actor.mailbox] };
 
 		world.actors.forEach(other => {
 			if (
@@ -33,35 +34,23 @@ function checkCollisions(world: world): world {
 				other.location.y === actor.location.y
 			) {
 				if (other.name.startsWith("wall")) {
-					updatedActor = {
-						...updatedActor,
-						location: {
-							...updatedActor.location,
-							x: updatedActor.location.x - 1
-						}
-					};
-					if (updatedActor.name.includes("projectile") || updatedActor.name.includes("bonus")) {
-						updatedActor = { ...updatedActor, health: 0 };
+					updatedActor.location.x -= 1;
+					if (actor.name.includes("projectile") || actor.name.includes("bonus")) {
+						updatedActor.health = 0;
 					}
-					collision_checked.add(updatedActor.name);
+					collision_checked.add(actor.name);
 				}
 				else if (other.name.includes("projectile")) {
-					updatedActor = other.actions?.collide
-						? other.actions.collide(updatedActor, 10)
-						: updatedActor;
-					collision_checked.add(updatedActor.name);
+					updatedActor.mailbox.push({ key: "collide", params: [10] });
+					collision_checked.add(actor.name);
 				}
 				else if (other.name.includes("BONUS")) {
-					updatedActor = other.actions?.collide
-						? other.actions.collide(updatedActor, -20)
-						: updatedActor;
-					collision_checked.add(updatedActor.name);
+					updatedActor.mailbox.push({ key: "collide", params: [-10] });
+					collision_checked.add(actor.name);
 				}
 				else if (other.name.includes("enemy")) {
-					updatedActor = other.actions?.collide
-						? other.actions.collide(updatedActor, 10)
-						: updatedActor;
-					collision_checked.add(updatedActor.name);
+					updatedActor.mailbox.push({ key: "collide", params: [10] });
+					collision_checked.add(actor.name);
 				}
 			}
 		});
@@ -74,7 +63,6 @@ function checkCollisions(world: world): world {
 		actors: newActors
 	};
 }
-
 
 
 export {checkCollisions};
