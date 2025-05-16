@@ -11,12 +11,30 @@ import {  generateWall } from "./terrain.js";
 const  new_actors_buffer: actor[] = [];
 
 
-//C’est une fonction que les acteurs peuvent appeler pour ajouter des acteurs dynamiquement dans le monde.
+
+/**
+ * @brief Ajoute un acteur dans le buffer temporaire.
+ * 
+ * Cette fonction permet aux acteurs de créer de nouveaux acteurs
+ * qui seront ajoutés au monde après le tick en cours.
+ * 
+ * @param a L'acteur à ajouter au buffer.
+ */
 export function runtime_spawn(a: actor) {
     new_actors_buffer.push(a);
 }
 
-
+/**
+ * @brief Fait tirer un acteur à intervalles réguliers.
+ * 
+ * Si le compteur de l'acteur est un multiple de 5, cette fonction crée
+ * un projectile et l'ajoute via runtime_spawn.
+ * 
+ * @param a L'acteur qui tire.
+ * @param vx Vitesse horizontale du projectile.
+ * @param vy Vitesse verticale du projectile.
+ * @return L'acteur après traitement.
+ */
 const shoot = (a: actor, vx: number, vy: number): actor => {
     const currentClock = a.clock ?? 0;
     console.log(currentClock % 5);
@@ -26,10 +44,17 @@ const shoot = (a: actor, vx: number, vy: number): actor => {
     }
   
     return a;
-  };
+};
 
-// //// fonction qui simule un tick pour le monde et mettre à jour l'état des acteurs.
-
+/**
+ * @brief Simule un tick complet du monde.
+ * 
+ * Met à jour tous les acteurs, traite les messages, gère les collisions,
+ * ajoute les nouveaux acteurs du buffer, et retire les acteurs morts.
+ * 
+ * @param world L'état actuel du monde.
+ * @return Le monde après mise à jour.
+ */
 function simulateTick(world: world): world {
     world.actors.forEach(actor => {
         const message = { key: "shoot", params: [1, 0] };
@@ -59,42 +84,15 @@ function simulateTick(world: world): world {
     return world;
 }
 
-/*
-function simulateTick(world: world) {
-    world.actors.forEach(actor => {
-        const message = { key: "shoot", params: [1, 0] };
-        actor.mailbox.push(message);
-    });
-    const message2 = { key: "shoot", params: [-2, 0] };
-    world.actors[2].send(world.actors[2], message2);
-    world.tick();
-    world.actors = world.actors.map(actor => actor.update(actor));
-    world.actors.push(...new_actors_buffer);
-    new_actors_buffer.length = 0;
-    checkCollisions(world);
-    world.actors = world.actors.filter(actor => actor.health > 0);
-    world.actors = world.actors.map(actor => {
-        const newAct = actor;
-        newAct.clock = (actor.clock ?? 0) + 1;
-        return newAct;
-    }
-    );
-    const p: position = {
-        x: Math.floor(Math.random() * 20),
-        y: Math.floor(Math.random() * 20)
-    };
-
-
-   /* const enemy = generate_enemy(p);
-    const message1 = { key: "move", params: [-1, Math.floor(Math.random() * 40) - 20] };
-    enemy.mailbox.push(message1);
-    world.actors.push(enemy);
-
-    //displayGame(world.actors);
-}
-*/
-
-
+/**
+ * @brief Exécute la boucle de runtime pour un nombre de ticks donnés.
+ * 
+ * Simule les ticks du monde, en injectant certains messages spécifiques
+ * selon le tick en cours.
+ * 
+ * @param world L'état initial du monde.
+ * @param ticks Nombre de ticks à simuler.
+ */
 function runtime(world: world, ticks: number) {
     const actor0 = world.actors[0];
     const actor1 = world.actors[1];
@@ -113,33 +111,13 @@ function runtime(world: world, ticks: number) {
     runtime(world, ticks);
 }
 
-
-
-/*function runtime(world: World, ticks: number): void {
-    Array.from({ length: ticks }).forEach((_, i) => {
-        console.log(`Tick ${i + 1}:`);
-        simulateTick(world);
-        console.log(world.actors);
-        console.log(world.actors[0]);
-        actor5.send(actor4, { key: "move", params: [2, 3] });
-    });
-}
-*/
-
-const world: world = {
-    actors: [],
-    tick: () => {
-        console.log('World tick simulated.');
-        world.actors.forEach(actor => {
-            const message = { key: "tick", params: [] };
-            actor.mailbox.push(message);
-        });
-        //world.actors[1].send(world.actors[1], { key: "move", params: [-1, -1] });
-        console.log(world.actors[2]);
-        world.actors = world.actors.map(actor => actor.update(actor));
-    }
-};
-
+/**
+ * @brief Initialise un monde avec des ennemis et des murs prédéfinis.
+ * 
+ * Crée un monde peuplé d'ennemis et de murs aux positions définies.
+ * 
+ * @return Le monde initialisé.
+ */
 function initRuntime(): world {
     const world: world = {
         actors: [],
@@ -176,6 +154,6 @@ function initRuntime(): world {
 
 
 
-//runtime(initRuntime(), 9); //décommenter pour exécuter
+
 
 export { runtime, initRuntime, world , shoot };
