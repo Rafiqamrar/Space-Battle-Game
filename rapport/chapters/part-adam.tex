@@ -68,6 +68,45 @@ Concrètement, à chaque tick, le fonctionnement de chaque acteur suit les étap
     \item Les messages traités sont ajoutés dans \texttt{history}.
   \end{itemize}
 \end{itemize}
+% Schéma explicatif du modèle transactionnel des acteurs
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  actor/.style={draw, fill=blue!10, rounded corners, minimum width=3cm, minimum height=1cm},
+  action/.style={draw, fill=green!20, rounded corners, minimum width=3cm, minimum height=0.8cm},
+  msg/.style={draw, fill=orange!20, minimum width=2.5cm, minimum height=0.6cm},
+  arrow/.style={->, thick, >=stealth},
+  every node/.style={font=\small}
+]
+
+% Noeuds principaux
+\node[actor] (actor) {Acteur};
+\node[msg, above left=of actor] (msg1) {Message "move"};
+\node[msg, above=of actor] (msg2) {Message "collide"};
+\node[action, right=of actor] (act1) {Action exécutée};
+\node[actor, right=of act1, fill=blue!20] (actor2) {Nouvel acteur};
+
+% Flèches
+\draw[arrow] (msg1) -- (actor);
+\draw[arrow] (msg2) -- (actor);
+%\draw[arrow] (actor) -- node[above] {update()} (act1);
+\draw[arrow] (actor) -- node[pos=0.2, above] {update()} (act1);
+\draw[arrow] (act1) -- (actor2);
+
+% Historique et état final
+\node[msg, below=of actor2] (history) {\texttt{history[]} mis à jour};
+\node[msg, below=of actor] (mailbox) {\texttt{mailbox[]} vidée};
+\node[msg, below=of act1] (clock) {\texttt{clock++}};
+
+\draw[arrow] (actor2) -- (history);
+\draw[arrow] (actor2) -- (mailbox);
+\draw[arrow] (actor2) -- (clock);
+
+\end{tikzpicture}
+\caption{Cycle de traitement d’un acteur à chaque tick (modèle transactionnel)}
+\label{fig:actor_transaction_model}
+\end{figure}
+
 
 \paragraph{Avantages du modèle transactionnel:}
 
