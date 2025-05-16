@@ -53,7 +53,7 @@ function checkCollisions(world: world): world {
           actorMap.set(updatedOther.name, updatedOther);
           collision_checked.add(updatedActor.name);
         } else if (other.name.includes("BONUS")) {
-          updatedOther.send(updatedActor, { key: "collide", params: [-20] });
+          updatedOther.send(updatedActor, { key: "collide", params: [-10] });
           updatedOther.health = -1;
           actorMap.set(updatedOther.name, updatedOther);
           collision_checked.add(updatedActor.name);
