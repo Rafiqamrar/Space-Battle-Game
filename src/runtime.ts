@@ -3,7 +3,7 @@ import { make_actor, generate_wall, make_projectile} from "./actor_funcs.js";
 import { position_add} from "./moves.js";
 import { displayGame } from "./display.js";
 import { checkCollisions } from "./temp.js";
-import { generateEnemy } from "./new_spaceship.js";
+import { generateEnemy } from "./game_display.js";
 import {  generateWall } from "./terrain.js";
 
 
