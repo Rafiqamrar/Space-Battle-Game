@@ -7,7 +7,7 @@ import { default as T } from "terminal-kit";
 import { world, actor, position, message } from "./struct.js";
 import { checkCollisions } from "./temp.js";
 import { lazyFilterAliveActors, send_func, update_func } from "./moves.js";
-import { generateWall } from "./terrain.js";
+//import { generateWall } from "./terrain.js";
 
 //console.log(T)
 //console.log(T.terminal)
@@ -627,8 +627,8 @@ function animate() {
 		}
 
 		// Mise à jour des acteurs
-		wld.actors = lazyFilterAliveActors(wld.actors)();
 		wld.actors = wld.actors.map(actor => actor.update(actor));
+		wld.actors = lazyFilterAliveActors(wld.actors)();
 		nextPosition();
 		nextPosition2();
 
