@@ -44,38 +44,3 @@ Le dépôt suit une structure minimaliste et modulaire :
         \texttt{tsconfig.json}, etc.
 \end{itemize}
 
-\begin{figure}[H]
-  \centering
-  % ------------------------------------------------------------------
-  % Figure : arbre de dépendances (Graphviz)
-  % ------------------------------------------------------------------
-  % 1. Créez un fichier  fig/deps.dot  contenant :
-  %
-  % digraph deps {
-  %   node [shape=box, fontname="Helvetica"];
-  %   runtime   -> {struct moves display};
-  %   moves     -> struct;
-  %   display   -> struct;
-  %   actorfunc -> {struct moves};
-  %   terrain   -> {struct struct actorfunc};
-  %   spaceship -> {struct moves};
-  % }
-  %
-  % 2. Générez le PDF :
-  %    dot -Tpdf fig/deps.dot -o fig/deps.pdf
-  %
-  % 3. Placez le PDF dans fig/ puis décommentez la ligne ci-dessous.
-  % ------------------------------------------------------------------
-  \includegraphics[width=.8\linewidth]{fig/deps.pdf}
-  \caption{Arbre de dépendances simplifié entre modules du projet.}
-  \label{fig:deps}
-\end{figure}
-
-Ce schéma met en évidence un \emph{noyau} centré sur
-\texttt{runtime.ts}, lequel n’importe qu’un petit nombre d’utilitaires
-(\texttt{struct.ts}, \texttt{moves.ts}, \texttt{display.ts}) afin d’éviter
-toute boucle de dépendance.  
-Les modules périphériques (affichage, génération de décor, création de
-nouveaux acteurs) se branchent sur ce noyau exclusivement via l’API publique
-des acteurs et des messages, garantissant un découplage fort et simplifiant la
-maintenance.
