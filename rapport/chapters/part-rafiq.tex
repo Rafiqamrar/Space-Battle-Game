@@ -13,11 +13,10 @@ Ces fonctions ne dépendent que de leurs paramètres et ne changent rien en deho
 
 \noindent
 \begin{minipage}[t]{0.48\textwidth}
-\textbf{Fonction \texttt{update\_func} corrigée (pure)}\\[6pt]
+
 \begin{lstlisting}[language=JavaScript]
 function update_func(act: actor): actor {
   let newActor: actor = { ...act, mailbox: [] };
-  // Copie indépendante du tableau history pour éviter mutation
   newActor.history = [...act.history];
   newActor.history[act.clock] = act.mailbox;
   newActor.clock = act.clock + 1;
@@ -62,12 +61,77 @@ La récursivité est un pilier de la programmation fonctionnelle, souvent utilis
 Dans notre projet Acting Shooting Star, les fonctions map et reduce jouent un rôle clé dans la gestion fonctionnelle des données. La fonction map est utilisée pour appliquer une transformation pure à chaque acteur, produisant un nouvel état sans modifier l’original, ce qui garantit l’immuabilité et la prévisibilité du comportement. Par exemple, mettre à jour la position ou l’état de chaque acteur après un cycle de jeu se fait naturellement avec map. La fonction reduce, quant à elle, permet d’agréger des informations à partir d’une liste, comme calculer la somme des points de vie des acteurs, en accumulant les valeurs sans effets secondaires. Ensemble, ces fonctions facilitent une programmation claire, expressive et conforme aux principes fonctionnels, réduisant la complexité et améliorant la maintenabilité du code.
 
 
+\begin{center}
+  \begin{minipage}[t]{0.48\textwidth}
+  \section*{Code TypeScript}
+  \begin{lstlisting}[language=TypeScript]
+  // Fonction pure avec reduce
+  const calculateTotalHealth = (actors: actor[]): number =>
+    actors.reduce((total, { health }) => total + health, 0);
+  
+  // Exemple d'utilisation de map
+  const updatedActors = actors.map(actor => ({
+    ...actor,
+    position: {
+      x: actor.position.x + 1,
+      y: actor.position.y
+    }
+  }));
+  \end{lstlisting}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+  \section*{Analyse fonctionnelle}
+  
+  \textbf{Fonction \texttt{reduce}} :  
+  \begin{itemize}
+    \item Fonction pure : pas d'effet de bord.
+    \item Déterministe : même entrée → même sortie.
+    \item Sert à agréger des valeurs (somme des points de vie).
+  \end{itemize}
+  
+  \vspace{0.5em}
+  
+  \textbf{Fonction \texttt{map}} :  
+  \begin{itemize}
+    \item Applique une transformation pure à chaque acteur.
+    \item Respecte l'immuabilité via \texttt{...actor}.
+    \item Produit un nouvel état (ex: position modifiée).
+  \end{itemize}
+  
+  \vspace{0.5em}
+  
+  
+  \end{minipage}
+  \end{center}
+
 \subsubsection{Contrôle d’évaluation }
-Dans la programmation fonctionnelle, le contrôle d’évaluation désigne la manière dont les expressions sont évaluées : immédiatement, paresseusement (lazily), ou de manière différée (par encapsulation). Dans Acting Shooting Star...
+Dans la programmation fonctionnelle, le contrôle d’évaluation désigne la manière dont les expressions sont évaluées : immédiatement, paresseusement (lazily), ou de manière différée (par encapsulation). Dans Acting Shooting Star , nous avons opté pour une évaluation paresseuse, permettant de retarder l’exécution d’une expression jusqu’à ce qu’elle soit réellement nécessaire. Cela optimise les performances en évitant des calculs inutiles et en réduisant la consommation de mémoire. 
+\begin{center}
+\begin{minipage}[t]{0.4\textwidth}
+  \begin{lstlisting}[language=TypeScript, caption=Filtrage paresseux des acteurs vivants]
+  function lazyFilterAliveActors(actors: actor[]): () => actor[] {
+    return () => actors.filter(actor => actor.health > 0);
+  }
+  \end{lstlisting}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.4\textwidth}
+  \textbf{Analyse fonctionnelle :}\\[0.5em]
+    Cette fonction met en œuvre la \textbf{congélation} via une fermeture, retardant l’évaluation du filtrage. 
+  Elle retourne une fonction sans effet de bord, encapsulant la logique pure de sélection, 
+  ce qui permet une \textit{évaluation paresseuse} contrôlée, utile pour optimiser les performances 
+  et respecter le paradigme fonctionnel.
+
+  \end{minipage}
+\end{center}  
 
 
-\subsubsection{Avantages pratiques : réduction de la complexité}
-part ...
 
+\subsection*{6.1.5 Avantages pratiques : réduction de la complexité}
+
+L’usage de la programmation fonctionnelle dans notre projet permet de réduire significativement la complexité du code en privilégiant des fonctions pures, sans effets de bord. Cela rend l’exécution plus prévisible, facilite le débogage, et améliore la maintenabilité. En limitant les effets secondaires et en favorisant la composition, le code devient plus modulaire et plus lisible, ce qui simplifie le raisonnement local sur son comportement.
+
+Grâce à l’utilisation d’opérateurs comme \texttt{map} ou \texttt{reduce}, les mises à jour des entités du jeu sont exprimées de manière concise et claire, réduisant la verbosité et la duplication. De plus, l’usage maîtrisé de la récursivité permet de remplacer certaines boucles impératives, tout en assurant une bonne gestion de la pile d’appels. En particulier, les récursions en queue (\textit{tail-recursive}) peuvent être optimisées par le compilateur ou l’environnement d’exécution, limitant ainsi la profondeur effective de la \textit{call stack} et évitant les débordements de pile (\textit{stack overflows}). Cela garantit une exécution plus stable et performante, en particulier dans des traitements séquentiels ou itératifs.
 
 \section{Limites et améliorations possibles}
