@@ -579,26 +579,39 @@ const stepSnapshots: actor[][] = [];
 let currentStep = 0;
 
 
+/**
+ * Restaure un état précédent du jeu à partir des snapshots enregistrés.
+ * Met le jeu en pause, restaure les acteurs, et ajuste les compteurs.
+ * 
+ * @param index L'index de l'étape à restaurer.
+ */
+function restoreStep(index: number): void {
+  if (index < 0 || index >= stepSnapshots.length) return;
 
-function restoreStep(index: number) {
-	if (index >= 0 && index < stepSnapshots.length) {
-		wld.actors = stepSnapshots[index].map(a => ({
-			...a,
-			mailbox: [...a.mailbox],
-			history: Array.isArray(a.history) ? [...a.history] : { ...a.history },
-			location: { ...a.location },
-			send: a.send,
-			update: a.update,
-			actions: a.actions,
-			affichage: a.affichage
-		}));
+  const restoredActors = stepSnapshots[index].map(a => ({
+	...a,
+	mailbox: [...a.mailbox],
+	history: Array.isArray(a.history) ? [...a.history] : { ...a.history },
+	location: { ...a.location },
+	send: a.send,
+	update: a.update,
+	actions: a.actions,
+	affichage: a.affichage
+  }));
 
-		paused = true;
-		currentStep = index;
-		stepSnapshots.splice(index + 1);
-		animationCounter = index * stepSize + 1;
-	}
+  const newSnapshots = stepSnapshots.slice(0, index + 1);
+
+  Object.assign(wld, {
+	actors: restoredActors
+  });
+
+  paused = true;
+  currentStep = index;
+  stepSnapshots.length = 0;
+  stepSnapshots.push(...newSnapshots);
+  animationCounter = index * stepSize + 1;
 }
+
 
 
 
