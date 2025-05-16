@@ -43,20 +43,28 @@ Le dépôt suit une structure minimaliste et modulaire :
   \item Fichiers racine : \texttt{package.json}, \texttt{Makefile},
         \texttt{tsconfig.json}, etc.
 \end{itemize}
-%---------------------------------------------------------------------- 
-% Description haut niveau du concept d’acteur 
-%---------------------------------------------------------------------- 
+
+
+\paragraph{Vue d’ensemble des dépendances :}
+\begin{flushleft}
+Ce diagramme, généré à l’aide de l’outil \texttt{dependency-cruiser}, présente l’ensemble des relations d’importation entre les différents modules du projet, offrant une vision claire de sa structure modulaire.
+\end{flushleft}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\linewidth]{fig/deps.pdf}
+  \caption{Graphe de dépendances des modules du projet.}
+  \label{fig:deps-overview}
+\end{figure}
 
 Un \emph{acteur} est une entité autonome dotée de trois caractéristiques :
+
 \begin{itemize}
   \item \textbf{État local immutable}: chaque mise à jour produit une nouvelle instance, sans modifier l’original.
   \item \textbf{Boîte aux lettres}: les interactions passent par des messages asynchrones.
   \item \textbf{Fonction de comportement}: à chaque tick, la méthode \texttt{update} consomme la mailbox et renvoie un nouvel état.
 \end{itemize}
 
-%---------------------------------------------------------------------- 
-% Vos acteurs implémentés 
-%---------------------------------------------------------------------- 
+
 
 \medskip
 Dans notre code, nous avons défini les types d’acteurs suivants :
@@ -70,7 +78,7 @@ Dans notre code, nous avons défini les types d’acteurs suivants :
       \item Stocke son historique pour le rollback.
     \end{itemize}
 
-  \item[\texttt{enemy\_*\!*\!*\!}]  
+  \item[\texttt{enemy\_*\!*\!*\!}]
     Les ennemis (nommés “\texttt{enemy\_<timestamp>}”).  
     \begin{itemize}
       \item Se déplacent avec la fonction \texttt{update} propre.

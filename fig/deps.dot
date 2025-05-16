@@ -1,0 +1,37 @@
+strict digraph "dependency-cruiser output"{
+    rankdir="LR" splines="true" overlap="false" nodesep="0.16" ranksep="0.18" fontname="Helvetica-bold" fontsize="9" style="rounded,bold,filled" fillcolor="#ffffff" compound="true"
+    node [shape="box" style="rounded, filled" height="0.2" color="black" fillcolor="#ffffcc" fontcolor="black" fontname="Helvetica" fontsize="9"]
+    edge [arrowhead="normal" arrowsize="0.6" penwidth="2.0" color="#00000033" fontname="Helvetica" fontsize="9"]
+
+    "fs" [label=<fs> tooltip="fs" URL="https://nodejs.org/api/fs.html" color="grey" fontcolor="grey"]
+    subgraph "cluster_node_modules" {label="node_modules" "node_modules/terminal-kit" [label=<terminal-kit> tooltip="terminal-kit" URL="https://www.npmjs.com/package/terminal-kit" shape="box3d" fillcolor="#c40b0a1a" fontcolor="#c40b0a"] }
+    subgraph "cluster_src" {label="src" "src/actor_funcs.ts" [label=<actor_funcs.ts> tooltip="actor_funcs.ts" URL="src/actor_funcs.ts" fillcolor="#ddfeff"] }
+    "src/actor_funcs.ts" -> "src/moves.ts"
+    "src/actor_funcs.ts" -> "src/struct.ts"
+    subgraph "cluster_src" {label="src" "src/display.ts" [label=<display.ts> tooltip="display.ts" URL="src/display.ts" fillcolor="#ddfeff"] }
+    "src/display.ts" -> "src/struct.ts"
+    "src/display.ts" -> "node_modules/terminal-kit" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" "src/game_display.ts" [label=<game_display.ts> tooltip="game_display.ts" URL="src/game_display.ts" fillcolor="#ddfeff"] }
+    "src/game_display.ts" -> "src/actor_funcs.ts"
+    "src/game_display.ts" -> "src/moves.ts"
+    "src/game_display.ts" -> "src/struct.ts"
+    "src/game_display.ts" -> "src/temp.ts"
+    "src/game_display.ts" -> "fs" [style="dashed" penwidth="1.0"]
+    "src/game_display.ts" -> "node_modules/terminal-kit" [penwidth="1.0"]
+    subgraph "cluster_src" {label="src" "src/moves.ts" [label=<moves.ts> tooltip="moves.ts" URL="src/moves.ts" fillcolor="#ddfeff"] }
+    "src/moves.ts" -> "src/struct.ts"
+    subgraph "cluster_src" {label="src" "src/runtime.ts" [label=<runtime.ts> tooltip="runtime.ts" URL="src/runtime.ts" fillcolor="#ddfeff"] }
+    "src/runtime.ts" -> "src/actor_funcs.ts"
+    "src/runtime.ts" -> "src/game_display.ts"
+    "src/runtime.ts" -> "src/moves.ts"
+    "src/runtime.ts" -> "src/struct.ts"
+    "src/runtime.ts" -> "src/temp.ts"
+    subgraph "cluster_src" {label="src" "src/struct.ts" [label=<struct.ts> tooltip="struct.ts" URL="src/struct.ts" fillcolor="#ddfeff"] }
+    subgraph "cluster_src" {label="src" "src/temp.ts" [label=<temp.ts> tooltip="temp.ts" URL="src/temp.ts" fillcolor="#ddfeff"] }
+    "src/temp.ts" -> "src/moves.ts"
+    "src/temp.ts" -> "src/struct.ts"
+    subgraph "cluster_src" {label="src" "src/terrain.ts" [label=<terrain.ts> tooltip="terrain.ts" URL="src/terrain.ts" fillcolor="#ddfeff"] }
+    "src/terrain.ts" -> "src/actor_funcs.ts"
+    "src/terrain.ts" -> "src/moves.ts"
+    "src/terrain.ts" -> "src/struct.ts"
+}
