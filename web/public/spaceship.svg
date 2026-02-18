@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="rocketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ff88"/>
+      <stop offset="100%" style="stop-color:#00ccff"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <polygon points="85,50 15,20 30,50 15,80" fill="url(#rocketGrad)" filter="url(#glow)"/>
+  <ellipse cx="20" cy="50" rx="12" ry="8" fill="#ff6600" filter="url(#glow)">
+    <animate attributeName="rx" values="12;8;12" dur="0.5s" repeatCount="indefinite"/>
+  </ellipse>
+</svg>

@@ -17,8 +17,13 @@ eslint:
 test:
 	NODE_OPTIONS="$$NODE_OPTIONS --experimental-vm-modules" npx jest -c jest.config.ts
 
-run:
-	echo "Run one game"
+run-terminal:
+	node dist/src/terminal.js
+
+run-web:
+	cd web && npm run dev
+
+run: run-terminal
 
 watch:
 	npx tsc -w -p tsconfig.json
@@ -28,4 +33,4 @@ clean:
 	rm -rf dist/*
 	rm -f data/*.sbuf
 
-.PHONY: archive build clean eslint parcel test run watch
+.PHONY: archive build clean eslint parcel test run run-terminal run-web watch
